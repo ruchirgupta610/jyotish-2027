@@ -24,8 +24,24 @@
       this.jumpToEvent(initialIndex);
     }
 
+    getStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    setStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (_) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
     resolveInitialLagna() {
-      const saved = parseInt(localStorage.getItem("jyotish-lagna"), 10);
+      const saved = parseInt(this.getStorage("jyotish-lagna"), 10);
       if (Number.isInteger(saved) && saved >= 1 && saved <= 12) return saved;
       return 1;
     }
@@ -34,13 +50,13 @@
       const params = new URLSearchParams(window.location.search);
       const urlLang = params.get("lang");
       if (urlLang === "hi" || urlLang === "en") return urlLang;
-      const saved = localStorage.getItem("jyotish-lang");
+      const saved = this.getStorage("jyotish-lang");
       if (saved === "hi" || saved === "en") return saved;
       return "en";
     }
 
     initTheme() {
-      const savedTheme = localStorage.getItem("jyotish-theme");
+      const savedTheme = this.getStorage("jyotish-theme");
       const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
       const initialTheme = (savedTheme === "light" || savedTheme === "dark")
         ? savedTheme
@@ -52,7 +68,7 @@
       this.theme = theme;
       document.documentElement.setAttribute("data-theme", theme);
       if (persist) {
-        localStorage.setItem("jyotish-theme", theme);
+        this.setStorage("jyotish-theme", theme);
       }
       if (this.dom.themeToggleBtn) {
         const isLight = theme === "light";
@@ -72,7 +88,7 @@
       if (!window.JYOTISH_DATA[lang] || lang === this.lang) return;
       this.lang = lang;
       this.data = window.JYOTISH_DATA[lang];
-      localStorage.setItem("jyotish-lang", lang);
+      this.setStorage("jyotish-lang", lang);
 
       this.applyStaticTranslations();
       this.renderHouseRashiLabels();
@@ -203,7 +219,7 @@
       if (this.dom.lagnaSelect) {
         this.dom.lagnaSelect.addEventListener("change", (e) => {
           this.selectedLagna = parseInt(e.target.value, 10);
-          localStorage.setItem("jyotish-lagna", String(this.selectedLagna));
+          this.setStorage("jyotish-lagna", String(this.selectedLagna));
           this.renderHouseRashiLabels();
           this.renderKundliChart(true);
           this.renderPlanetaryTable();
