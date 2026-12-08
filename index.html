@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026–2027 Vedic Planetary Transits & Kundli Simulator</title>
+  <title>2027 Astro Transit Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
   <div class="app-container">
-    <!-- 1. Header Bar: Title, Language Switcher, Theme Toggle & Date Badge -->
+    <!-- 1. Header Bar: Title (Left) & Language/Theme Toggles (Right) -->
     <header class="top-nav">
       <div class="brand">
         <h1>
-          <span id="brandTitleText">JYOTISH 2026–2027</span>
-          <span class="badge-accent" id="brandBadgeText">TRANSIT ENGINE</span>
+          <span id="brandTitleText">2027 Astro Transit Engine</span>
         </h1>
       </div>
       <div class="top-nav-status">
-        <span class="active-date-badge"><span id="lastEventLabel" class="date-label">Last Event:</span> <span id="displayDateTop">2026-11-10</span></span>
         <div class="lang-switcher" role="group" aria-label="Language switcher">
           <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिं</button>
         </div>
-        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch to light theme" title="Switch to light theme">☀️</button>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
       </div>
     </header>
 
@@ -33,11 +33,10 @@
     <main class="workspace-grid">
       <!-- Left Column (40%): Chart Card -->
       <section class="chart-card">
-        <!-- Lagna / Moon Ref Chooser Above Chart -->
-        <div class="chart-controls-panel">
+        <!-- Rashi Chooser & Last Event Date Above Chart -->
+        <div class="chart-controls-panel chart-top-controls">
           <div class="rashi-control-group">
-            <label for="lagnaSelect" id="lagnaLabel">Lagna / Moon Ref:</label>
-            <select id="lagnaSelect" class="styled-select">
+            <select id="lagnaSelect" class="styled-select" aria-label="Select Rashi">
               <option value="1" selected>1. Mesha (Aries)</option>
               <option value="2">2. Vrishabha (Taurus)</option>
               <option value="3">3. Mithuna (Gemini)</option>
@@ -51,6 +50,7 @@
               <option value="11">11. Kumbha (Aquarius)</option>
               <option value="12">12. Meena (Pisces)</option>
             </select>
+            <span class="active-date-badge"><span id="lastEventLabel" class="date-label">Last Event:</span> <span id="displayDateTop">2026-11-10</span></span>
           </div>
         </div>
 
@@ -72,8 +72,14 @@
         <!-- Prev / Next Playback Controls Below Chart -->
         <div class="chart-controls-panel chart-playback-panel">
           <div class="playback-controls-group">
-            <button id="btnPrev" class="btn" title="Previous Event (Left Arrow)">◀ Prev</button>
-            <button id="btnNext" class="btn" title="Next Event (Right Arrow)">Next ▶</button>
+            <button id="btnPrev" class="btn" title="Previous Event (Left Arrow)">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              <span>Prev</span>
+            </button>
+            <button id="btnNext" class="btn" title="Next Event (Right Arrow)">
+              <span>Next</span>
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
           </div>
         </div>
       </section>
@@ -131,8 +137,8 @@
     </footer>
   </div>
 
-  <script src="js/data-en.js?v=3"></script>
-  <script src="js/data-hi.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/data-en.js?v=4"></script>
+  <script src="js/data-hi.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

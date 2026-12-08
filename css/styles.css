@@ -202,14 +202,40 @@ body {
   color: #ffffff;
 }
 
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ui-icon-sm {
+  width: 13px;
+  height: 13px;
+}
+
+.planet-dot-svg {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .theme-toggle-btn {
   background: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-light);
   border-radius: 6px;
-  padding: 5px 10px;
+  padding: 6px 9px;
   font-size: 0.9rem;
-  line-height: 1.2;
+  line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -540,7 +566,9 @@ body {
 }
 
 .badge-status {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 7px;
   border-radius: 4px;
   font-size: 0.72rem;
@@ -884,6 +912,9 @@ html[data-theme="light"] .badge-grahan {
 }
 
 .dignity-pill-uchha {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 0.7rem;
   padding: 2px 7px;
   border-radius: 4px;
@@ -894,6 +925,9 @@ html[data-theme="light"] .badge-grahan {
 }
 
 .dignity-pill-neecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 0.7rem;
   padding: 2px 7px;
   border-radius: 4px;
@@ -961,8 +995,8 @@ html[data-theme="light"] .badge-grahan {
   }
 
   .top-nav-status {
-    width: 100%;
-    justify-content: space-between;
+    margin-left: auto;
+    justify-content: flex-end;
     gap: 8px;
   }
 

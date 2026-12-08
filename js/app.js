@@ -1,4 +1,18 @@
 (function () {
+  const ICONS = {
+    sun: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    moon: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    chevronLeft: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
+    chevronRight: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
+    retro: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    direct: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
+    combust: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+    eclipse: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a7 7 0 0 0 0 18 7 7 0 0 1 0-18Z" fill="currentColor" stroke="none"/></svg>`,
+    arrowUp: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+    arrowDown: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>`,
+    dot: (color) => `<svg class="planet-dot-svg" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="${color}"/></svg>`
+  };
+
   function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
   }
@@ -72,7 +86,7 @@
       }
       if (this.dom.themeToggleBtn) {
         const isLight = theme === "light";
-        this.dom.themeToggleBtn.textContent = isLight ? "🌙" : "☀️";
+        this.dom.themeToggleBtn.innerHTML = isLight ? ICONS.moon : ICONS.sun;
         this.dom.themeToggleBtn.setAttribute(
           "aria-label",
           isLight ? "Switch to dark theme" : "Switch to light theme"
@@ -117,11 +131,13 @@
       };
 
       setText("brandTitleText", UI_TEXT.brandTitle);
-      setText("brandBadgeText", UI_TEXT.brandBadge);
       setText("lastEventLabel", UI_TEXT.lastEventLabel);
-      setText("lagnaLabel", UI_TEXT.lagnaLabel);
-      setText("btnPrev", UI_TEXT.btnPrev);
-      setText("btnNext", UI_TEXT.btnNext);
+      if (this.dom.btnPrev) {
+        this.dom.btnPrev.innerHTML = `${ICONS.chevronLeft}<span>${UI_TEXT.btnPrev}</span>`;
+      }
+      if (this.dom.btnNext) {
+        this.dom.btnNext.innerHTML = `<span>${UI_TEXT.btnNext}</span>${ICONS.chevronRight}`;
+      }
       setText("thPlanet", UI_TEXT.thPlanet);
       setText("thRashi", UI_TEXT.thRashi);
       setText("thHouse", UI_TEXT.thHouse);
@@ -440,13 +456,13 @@
         dignityBadgeMarkup = `
           <g class="dignity-badge-uchha" transform="translate(26, 0)">
             <circle cx="0" cy="0" r="11" />
-            <text x="0" y="0" text-anchor="middle" dominant-baseline="central">⬆</text>
+            <path d="M0 5V-5M-4 -1L0 -5L4 -1" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </g>`;
       } else if (isNeecha) {
         dignityBadgeMarkup = `
           <g class="dignity-badge-neecha" transform="translate(26, 0)">
             <circle cx="0" cy="0" r="11" />
-            <text x="0" y="0" text-anchor="middle" dominant-baseline="central">⬇</text>
+            <path d="M0 -5V5M-4 1L0 5L4 1" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </g>`;
       }
 
@@ -459,13 +475,17 @@
           <circle cx="0" cy="0" r="22.5" fill="#04060a" stroke="#dc2626" stroke-width="2.2" class="${discClass}" />`;
       }
 
+      const combustStarMarkup = isCombust
+        ? `<g transform="translate(-14, -14)"><path d="M0 -6L1.8 -1.8L6 0L1.8 1.8L0 6L-1.8 1.8L-6 0L-1.8 -1.8Z" class="combust-star" /></g>`
+        : "";
+
       group.innerHTML = `
         ${motionRingMarkup}
         <circle cx="0" cy="0" r="22" class="graha-circle" fill="${cfg.bg}" stroke="${cfg.stroke}" />
         <text x="0" y="0" class="graha-text">${cfg.abbr}</text>
         ${motionBadgeMarkup}
         ${dignityBadgeMarkup}
-        ${isCombust ? `<g transform="translate(-14, -14)"><text x="0" y="0" text-anchor="middle" dominant-baseline="central" class="combust-star">⋆</text></g>` : ''}
+        ${combustStarMarkup}
         ${grahanOverlayMarkup}
       `;
     }
@@ -489,25 +509,27 @@
         const rashiName = RASHI_NAMES[state.rashi];
         const isRetro = state.isRetrograde;
         const motionBadge = isRetro
-          ? `<span class="badge-status badge-retro-tbl">${UI_TEXT.motionRetro}</span>`
-          : `<span class="badge-status badge-direct-tbl">${UI_TEXT.motionDirect}</span>`;
+          ? `<span class="badge-status badge-retro-tbl">${ICONS.retro}<span>${UI_TEXT.motionRetro}</span></span>`
+          : `<span class="badge-status badge-direct-tbl">${ICONS.direct}<span>${UI_TEXT.motionDirect}</span></span>`;
 
         const combustionBadge = state.isCombust
-          ? `<span class="badge-status badge-combust-tbl">${UI_TEXT.combustOn}</span>`
+          ? `<span class="badge-status badge-combust-tbl">${ICONS.combust}<span>${UI_TEXT.combustOn}</span></span>`
           : `<span class="badge-status" style="color:var(--text-muted)">${UI_TEXT.combustOff}</span>`;
 
         let eclipseBadge = `<span class="badge-status" style="color:var(--text-muted)">—</span>`;
         if (activeEv && activeEv.isSuryaGrahan && pName === "Sun") {
-          eclipseBadge = `<span class="badge-status badge-grahan-tbl">${UI_TEXT.eclipseSurya}</span>`;
+          eclipseBadge = `<span class="badge-status badge-grahan-tbl">${ICONS.eclipse}<span>${UI_TEXT.eclipseSurya}</span></span>`;
         } else if (activeEv && activeEv.isGrahan && activeEv.planet === pName) {
-          eclipseBadge = `<span class="badge-status badge-grahan-tbl">${UI_TEXT.eclipseOther}</span>`;
+          eclipseBadge = `<span class="badge-status badge-grahan-tbl">${ICONS.eclipse}<span>${UI_TEXT.eclipseOther}</span></span>`;
         }
 
         html += `
           <tr class="graha-row ${isHighlighted ? 'graha-row-highlight' : ''}">
             <td>
-              <span style="color:${cfg?.stroke || '#fff'}; font-weight:700; margin-right:5px;">●</span>
-              <strong>${UI_TEXT.getPlanetName(pName)}</strong>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                ${ICONS.dot(cfg?.stroke || '#fff')}
+                <strong>${UI_TEXT.getPlanetName(pName)}</strong>
+              </span>
             </td>
             <td>${rashiName}</td>
             <td><strong>${UI_TEXT.housePrefix}${house}</strong></td>
@@ -533,8 +555,8 @@
 
     getDignityTag(title) {
       const { UI_TEXT } = this.data;
-      if (UI_TEXT.isUchchaTitle(title)) return `<span class="dignity-pill-uchha">${UI_TEXT.pillUchcha}</span>`;
-      if (UI_TEXT.isNeechaTitle(title)) return `<span class="dignity-pill-neecha">${UI_TEXT.pillNeecha}</span>`;
+      if (UI_TEXT.isUchchaTitle(title)) return `<span class="dignity-pill-uchha">${ICONS.arrowUp}<span>${UI_TEXT.pillUchcha}</span></span>`;
+      if (UI_TEXT.isNeechaTitle(title)) return `<span class="dignity-pill-neecha">${ICONS.arrowDown}<span>${UI_TEXT.pillNeecha}</span></span>`;
       return "";
     }
 
@@ -555,7 +577,7 @@
         item.innerHTML = `
           <div class="event-meta-line">
             <span class="planet-chip">
-              <span style="color: ${GRAHA_CONFIG[event.planet]?.stroke || '#fff'}">●</span>
+              ${ICONS.dot(GRAHA_CONFIG[event.planet]?.stroke || '#fff')}
               ${UI_TEXT.getPlanetName(event.planet)}
               <span class="event-badge ${badgeClass}">${UI_TEXT.getChangeBadge(event.changeType)}</span>
               ${dignityTag}
@@ -616,7 +638,7 @@
           <div class="event-item event-item-standalone">
             <div class="event-meta-line">
               <span class="planet-chip">
-                <span style="color: #fbbf24">●</span> ${UI_TEXT.spotlightBaselineChip}
+                ${ICONS.dot('#fbbf24')} ${UI_TEXT.spotlightBaselineChip}
                 <span class="event-badge badge-transit">${UI_TEXT.spotlightBaselineBadge}</span>
               </span>
               <span class="event-date">2026-11-10 17:47 IST</span>
@@ -639,7 +661,7 @@
         <div class="event-item event-item-standalone active-event">
           <div class="event-meta-line">
             <span class="planet-chip">
-              <span style="color: ${GRAHA_CONFIG[ev.planet]?.stroke || '#fff'}">●</span>
+              ${ICONS.dot(GRAHA_CONFIG[ev.planet]?.stroke || '#fff')}
               ${UI_TEXT.getPlanetName(ev.planet)}
               <span class="event-badge ${badgeClass}">${UI_TEXT.getChangeBadge(ev.changeType)}</span>
               ${dignityTag}
