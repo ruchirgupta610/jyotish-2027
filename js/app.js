@@ -844,7 +844,17 @@
       this.updateActiveEventDisplay();
       this.renderKundliChart(true);
       this.renderPlanetaryTable();
-      this.highlightActiveEventCard();
+
+      if (targetIdx >= 0 && this.filterMonth !== "all") {
+        const evYM = PLANETARY_EVENTS[targetIdx].date.trim().slice(0, 7);
+        if (evYM !== this.filterMonth) {
+          this.filterMonth = evYM;
+          if (this.dom.filterMonth) this.dom.filterMonth.value = evYM;
+          this.renderEventsFeed();
+        }
+      }
+
+      requestAnimationFrame(() => this.highlightActiveEventCard(true));
       this.renderSpotlightEventCard();
     }
 
@@ -921,10 +931,11 @@
         if (activeCard && container) {
           activeCard.classList.add("active-event");
           const targetTop = Math.max(0, activeCard.offsetTop - 10);
-          container.scrollTo({
-            top: targetTop,
-            behavior: instant ? "auto" : "smooth"
-          });
+          if (instant) {
+            container.scrollTop = targetTop;
+          } else {
+            container.scrollTo({ top: targetTop, behavior: "smooth" });
+          }
         }
       } else if (this.activeEventIndex === -1 && container) {
         container.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" });
