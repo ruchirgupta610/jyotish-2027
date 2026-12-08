@@ -353,16 +353,14 @@
       if (this.dom.filterPlanet) {
         this.dom.filterPlanet.addEventListener("change", (e) => {
           this.filterPlanet = e.target.value;
-          this.renderEventsFeed();
-          requestAnimationFrame(() => this.highlightActiveEventCard(true));
+          this.onFilterChange();
         });
       }
 
       if (this.dom.filterMonth) {
         this.dom.filterMonth.addEventListener("change", (e) => {
           this.filterMonth = e.target.value;
-          this.renderEventsFeed();
-          requestAnimationFrame(() => this.highlightActiveEventCard(true));
+          this.onFilterChange();
         });
       }
 
@@ -767,20 +765,40 @@
       });
     }
 
+    getFilteredIndices() {
+      const { PLANETARY_EVENTS } = this.data;
+      const indices = [];
+      PLANETARY_EVENTS.forEach((event, idx) => {
+        const matchesPlanet = (this.filterPlanet === "all" || event.planet === this.filterPlanet);
+        const eventYM = event.date.trim().slice(0, 7);
+        const matchesMonth = (this.filterMonth === "all" || eventYM === this.filterMonth);
+        if (matchesPlanet && matchesMonth) {
+          indices.push(idx);
+        }
+      });
+      return indices;
+    }
+
+    onFilterChange() {
+      this.renderEventsFeed();
+      const filtered = this.getFilteredIndices();
+      if (filtered.length > 0 && !filtered.includes(this.activeEventIndex)) {
+        this.jumpToEvent(filtered[0]);
+      } else {
+        this.updateActiveEventDisplay();
+        requestAnimationFrame(() => this.highlightActiveEventCard(true));
+      }
+    }
+
     renderEventsFeed() {
       if (!this.dom.eventsList) return;
       const { PLANETARY_EVENTS, GRAHA_CONFIG, UI_TEXT } = this.data;
       this.dom.eventsList.innerHTML = "";
 
-      let shownCount = 0;
+      const filteredIndices = this.getFilteredIndices();
 
-      PLANETARY_EVENTS.forEach((event, idx) => {
-        const matchesPlanet = (this.filterPlanet === "all" || event.planet === this.filterPlanet);
-        const eventYM = event.date.trim().slice(0, 7);
-        const matchesMonth = (this.filterMonth === "all" || eventYM === this.filterMonth);
-
-        if (!matchesPlanet || !matchesMonth) return;
-        shownCount++;
+      filteredIndices.forEach((idx) => {
+        const event = PLANETARY_EVENTS[idx];
 
         const item = document.createElement("div");
         item.className = "event-item";
@@ -807,21 +825,27 @@
         this.dom.eventsList.appendChild(item);
       });
 
-      if (shownCount === 0) {
+      if (filteredIndices.length === 0) {
         this.dom.eventsList.innerHTML = `<div class="empty-events-msg">${UI_TEXT.noMatchingEvents}</div>`;
       }
 
       if (this.dom.eventCountBadge) {
-        this.dom.eventCountBadge.textContent = UI_TEXT.filteredCount(shownCount, PLANETARY_EVENTS.length);
+        this.dom.eventCountBadge.textContent = UI_TEXT.filteredCount(filteredIndices.length, PLANETARY_EVENTS.length);
       }
     }
 
     navigateEvent(step) {
-      const { PLANETARY_EVENTS } = this.data;
-      const nextIdx = this.activeEventIndex + step;
-      if (nextIdx >= -1 && nextIdx < PLANETARY_EVENTS.length) {
-        this.jumpToEvent(nextIdx);
+      const filtered = this.getFilteredIndices();
+      if (filtered.length === 0) return;
+
+      const pos = filtered.indexOf(this.activeEventIndex);
+      let targetIdx;
+      if (pos === -1) {
+        targetIdx = step >= 0 ? filtered[0] : filtered[filtered.length - 1];
+      } else {
+        targetIdx = filtered[(pos + step + filtered.length) % filtered.length];
       }
+      this.jumpToEvent(targetIdx);
     }
 
     jumpToEvent(targetIdx) {
@@ -844,16 +868,6 @@
       this.updateActiveEventDisplay();
       this.renderKundliChart(true);
       this.renderPlanetaryTable();
-
-      if (targetIdx >= 0 && this.filterMonth !== "all") {
-        const evYM = PLANETARY_EVENTS[targetIdx].date.trim().slice(0, 7);
-        if (evYM !== this.filterMonth) {
-          this.filterMonth = evYM;
-          if (this.dom.filterMonth) this.dom.filterMonth.value = evYM;
-          this.renderEventsFeed();
-        }
-      }
-
       requestAnimationFrame(() => this.highlightActiveEventCard(true));
       this.renderSpotlightEventCard();
     }
@@ -905,11 +919,13 @@
 
     updateActiveEventDisplay() {
       const { PLANETARY_EVENTS } = this.data;
+      const filtered = this.getFilteredIndices();
+      const canStep = filtered.length > 1 || (filtered.length === 1 && this.activeEventIndex !== filtered[0]);
       if (this.dom.btnPrev) {
-        this.dom.btnPrev.disabled = (this.activeEventIndex <= -1);
+        this.dom.btnPrev.disabled = !canStep;
       }
       if (this.dom.btnNext) {
-        this.dom.btnNext.disabled = (this.activeEventIndex >= PLANETARY_EVENTS.length - 1);
+        this.dom.btnNext.disabled = !canStep;
       }
 
       if (this.activeEventIndex === -1) {
