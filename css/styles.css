@@ -928,15 +928,17 @@ html[data-theme="light"] .badge-grahan {
 
 .ring-retro {
   stroke: var(--accent-red);
-  stroke-width: 2.6;
-  stroke-dasharray: 6 3;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
 }
 
 .ring-direct {
   stroke: var(--accent-blue);
-  stroke-width: 2.6;
-  stroke-dasharray: 6 3;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
 }
 

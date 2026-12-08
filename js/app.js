@@ -528,9 +528,13 @@
 
       if (isRetro) {
         motionRingMarkup = `
-          <circle cx="0" cy="0" r="28" class="ring-retro">
+          <g class="ring-retro">
+            <path d="M 25.4 -11.8 A 28 28 0 0 0 -25.4 -11.8" />
+            <path d="M -20.5 -14.5 L -25.4 -11.8 L -27.5 -17.0" />
+            <path d="M -25.4 11.8 A 28 28 0 0 0 25.4 11.8" />
+            <path d="M 20.5 14.5 L 25.4 11.8 L 27.5 17.0" />
             <animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="4s" repeatCount="indefinite"/>
-          </circle>`;
+          </g>`;
         motionBadgeMarkup = `
           <g transform="translate(15, -15)">
             <circle cx="0" cy="0" r="8.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.2" />
@@ -538,9 +542,13 @@
           </g>`;
       } else if (!isNodal) {
         motionRingMarkup = `
-          <circle cx="0" cy="0" r="28" class="ring-direct">
+          <g class="ring-direct">
+            <path d="M -25.4 -11.8 A 28 28 0 0 1 25.4 -11.8" />
+            <path d="M 20.5 -14.5 L 25.4 -11.8 L 27.5 -17.0" />
+            <path d="M 25.4 11.8 A 28 28 0 0 1 -25.4 11.8" />
+            <path d="M -20.5 14.5 L -25.4 11.8 L -27.5 17.0" />
             <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="5s" repeatCount="indefinite"/>
-          </circle>`;
+          </g>`;
       }
 
       let dignityBadgeMarkup = "";
