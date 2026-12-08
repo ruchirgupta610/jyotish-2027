@@ -217,6 +217,7 @@
       this.panelsSwapped = !this.panelsSwapped;
       this.setStorage("jyotish-panels-swapped", String(this.panelsSwapped));
       this.applyPanelOrder();
+      requestAnimationFrame(() => this.highlightActiveEventCard(true));
     }
 
     parseEventDate(dateStr) {
@@ -303,7 +304,7 @@
         this.dom.filterPlanet.addEventListener("change", (e) => {
           this.filterPlanet = e.target.value;
           this.renderEventsFeed();
-          this.highlightActiveEventCard();
+          requestAnimationFrame(() => this.highlightActiveEventCard(true));
         });
       }
 
@@ -311,7 +312,7 @@
         this.dom.filterMonth.addEventListener("change", (e) => {
           this.filterMonth = e.target.value;
           this.renderEventsFeed();
-          this.highlightActiveEventCard();
+          requestAnimationFrame(() => this.highlightActiveEventCard(true));
         });
       }
 
@@ -858,19 +859,21 @@
       }
     }
 
-    highlightActiveEventCard() {
+    highlightActiveEventCard(instant = false) {
       document.querySelectorAll(".event-item").forEach(el => el.classList.remove("active-event"));
+      const container = this.dom.eventsList;
       if (this.activeEventIndex >= 0) {
         const activeCard = document.getElementById(`event-card-${this.activeEventIndex}`);
-        const container = this.dom.eventsList;
         if (activeCard && container) {
           activeCard.classList.add("active-event");
-          const cardTop = activeCard.offsetTop;
-          const containerTop = container.offsetTop;
-          container.scrollTo({ top: cardTop - containerTop - 12, behavior: "smooth" });
+          const targetTop = Math.max(0, activeCard.offsetTop - 10);
+          container.scrollTo({
+            top: targetTop,
+            behavior: instant ? "auto" : "smooth"
+          });
         }
-      } else if (this.activeEventIndex === -1 && this.dom.eventsList) {
-        this.dom.eventsList.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (this.activeEventIndex === -1 && container) {
+        container.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" });
       }
     }
   }
