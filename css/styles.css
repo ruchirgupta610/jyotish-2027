@@ -224,16 +224,25 @@ body {
 }
 
 .active-date-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--accent-gold-text);
   background: var(--bg-surface);
-  padding: 7px 16px;
+  padding: 7px 14px;
   border-radius: 6px;
   border: 1px solid var(--border-light);
   white-space: nowrap;
+}
+
+.date-label {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 /* 2. Main Workspace: 40% - 60% Split on Desktop, Stacked on Tablet/Mobile */
@@ -946,11 +955,17 @@ html[data-theme="light"] .badge-grahan {
   .top-nav-status {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .active-date-badge {
-    font-size: 0.82rem;
-    padding: 5px 12px;
+    font-size: 0.76rem;
+    padding: 5px 10px;
+    gap: 4px;
+  }
+
+  .date-label {
+    font-size: 0.72rem;
   }
 
   .chart-card,

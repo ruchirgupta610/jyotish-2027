@@ -202,6 +202,7 @@ const UI_TEXT = {
   isNeechaTitle: (title) => title.includes("नीच") || title.includes("Neecha")
 ,
   pageTitle: "2026–2027 वैदिक ग्रह गोचर एवं कुंडली सिम्युलेटर",
+  lastEventLabel: "अंतिम घटना:",
   brandTitle: "ज्योतिष 2026–2027",
   brandBadge: "गोचर इंजन",
   subtitle: "निरयण लाहिड़ी • मध्यम राहु-केतु • उत्तर भारतीय कुंडली",

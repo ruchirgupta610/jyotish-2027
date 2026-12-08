@@ -7,7 +7,7 @@
     constructor() {
       this.lang = this.resolveInitialLanguage();
       this.data = window.JYOTISH_DATA[this.lang] || window.JYOTISH_DATA.en;
-      this.selectedLagna = 1;
+      this.selectedLagna = this.resolveInitialLagna();
       this.planetPositions = {};
       this.activeAnimations = {};
       this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
@@ -22,6 +22,12 @@
       // Dynamically resolve initial active event based on runtime timestamp
       const initialIndex = this.resolveCurrentEventIndex();
       this.jumpToEvent(initialIndex);
+    }
+
+    resolveInitialLagna() {
+      const saved = parseInt(localStorage.getItem("jyotish-lagna"), 10);
+      if (Number.isInteger(saved) && saved >= 1 && saved <= 12) return saved;
+      return 1;
     }
 
     resolveInitialLanguage() {
@@ -97,6 +103,7 @@
       setText("brandTitleText", UI_TEXT.brandTitle);
       setText("brandBadgeText", UI_TEXT.brandBadge);
       setText("brandSubtitle", UI_TEXT.subtitle);
+      setText("lastEventLabel", UI_TEXT.lastEventLabel);
       setText("chartTagText", UI_TEXT.chartTag);
       setText("legendRetroText", UI_TEXT.legendRetro);
       setText("legendDirectText", UI_TEXT.legendDirect);
@@ -125,6 +132,7 @@
             opt.textContent = RASHI_NAMES[rashiNum];
           }
         });
+        this.dom.lagnaSelect.value = String(this.selectedLagna);
       }
     }
 
@@ -195,6 +203,7 @@
       if (this.dom.lagnaSelect) {
         this.dom.lagnaSelect.addEventListener("change", (e) => {
           this.selectedLagna = parseInt(e.target.value, 10);
+          localStorage.setItem("jyotish-lagna", String(this.selectedLagna));
           this.renderHouseRashiLabels();
           this.renderKundliChart(true);
           this.renderPlanetaryTable();

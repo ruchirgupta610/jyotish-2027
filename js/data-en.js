@@ -192,6 +192,7 @@ const UI_TEXT = {
   isNeechaTitle: (title) => title.includes("Neecha")
 ,
   pageTitle: "2026–2027 Vedic Planetary Transits & Kundli Simulator",
+  lastEventLabel: "Last Event:",
   brandTitle: "JYOTISH 2026–2027",
   brandBadge: "TRANSIT ENGINE",
   subtitle: "Nirayana Lahiri • Mean Nodes • North Indian Kundli",
