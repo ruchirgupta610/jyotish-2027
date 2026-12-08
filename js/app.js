@@ -118,24 +118,14 @@
 
       setText("brandTitleText", UI_TEXT.brandTitle);
       setText("brandBadgeText", UI_TEXT.brandBadge);
-      setText("brandSubtitle", UI_TEXT.subtitle);
       setText("lastEventLabel", UI_TEXT.lastEventLabel);
-      setText("chartTagText", UI_TEXT.chartTag);
-      setText("legendRetroText", UI_TEXT.legendRetro);
-      setText("legendDirectText", UI_TEXT.legendDirect);
-      setText("legendCombustText", UI_TEXT.legendCombust);
-      setText("legendUchchaText", UI_TEXT.legendUchcha);
-      setText("legendNeechaText", UI_TEXT.legendNeecha);
-      setText("legendGrahanText", UI_TEXT.legendGrahan);
       setText("lagnaLabel", UI_TEXT.lagnaLabel);
       setText("btnPrev", UI_TEXT.btnPrev);
       setText("btnNext", UI_TEXT.btnNext);
-      setText("tableTitleText", UI_TEXT.tableTitle);
       setText("thPlanet", UI_TEXT.thPlanet);
       setText("thRashi", UI_TEXT.thRashi);
       setText("thHouse", UI_TEXT.thHouse);
       setText("thMotion", UI_TEXT.thMotion);
-      setText("thDignity", UI_TEXT.thDignity);
       setText("thCombust", UI_TEXT.thCombust);
       setText("thEclipse", UI_TEXT.thEclipse);
       setText("spotlightHeaderText", UI_TEXT.spotlightTitle);
@@ -482,15 +472,9 @@
 
     renderPlanetaryTable() {
       if (!this.dom.grahaTableBody) return;
-      const { PLANETARY_EVENTS, GRAHA_CONFIG, RASHI_NAMES, UCHCHA_RASHIS, NEECHA_RASHIS, UI_TEXT } = this.data;
+      const { PLANETARY_EVENTS, GRAHA_CONFIG, RASHI_NAMES, UI_TEXT } = this.data;
       const activeEv = this.activeEventIndex >= 0 ? PLANETARY_EVENTS[this.activeEventIndex] : null;
       const activePlanetName = activeEv ? activeEv.planet : null;
-
-      if (this.dom.activeGrahaHighlightBadge) {
-        this.dom.activeGrahaHighlightBadge.textContent = activePlanetName
-          ? UI_TEXT.activeFocus(activePlanetName, this.activeEventIndex + 1)
-          : UI_TEXT.baselineFocus;
-      }
 
       const grahaOrder = ["Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
       let html = "";
@@ -507,22 +491,6 @@
         const motionBadge = isRetro
           ? `<span class="badge-status badge-retro-tbl">${UI_TEXT.motionRetro}</span>`
           : `<span class="badge-status badge-direct-tbl">${UI_TEXT.motionDirect}</span>`;
-
-        let dignityBadge = `<span class="badge-status" style="color:var(--text-muted)">${UI_TEXT.dignityNormal}</span>`;
-        if (UCHCHA_RASHIS[pName] === state.rashi) {
-          dignityBadge = `<span class="badge-status badge-uchha-tbl">${UI_TEXT.dignityUchcha}</span>`;
-        } else if (NEECHA_RASHIS[pName] === state.rashi) {
-          dignityBadge = `<span class="badge-status badge-neecha-tbl">${UI_TEXT.dignityNeecha}</span>`;
-        } else if (
-          (pName === "Sun" && state.rashi === 5) ||
-          (pName === "Mars" && (state.rashi === 1 || state.rashi === 8)) ||
-          (pName === "Mercury" && state.rashi === 3) ||
-          (pName === "Jupiter" && (state.rashi === 9 || state.rashi === 12)) ||
-          (pName === "Venus" && (state.rashi === 2 || state.rashi === 7)) ||
-          (pName === "Saturn" && (state.rashi === 10 || state.rashi === 11))
-        ) {
-          dignityBadge = `<span class="badge-status badge-swakshetra-tbl">${UI_TEXT.dignitySwakshetra}</span>`;
-        }
 
         const combustionBadge = state.isCombust
           ? `<span class="badge-status badge-combust-tbl">${UI_TEXT.combustOn}</span>`
@@ -544,7 +512,6 @@
             <td>${rashiName}</td>
             <td><strong>${UI_TEXT.housePrefix}${house}</strong></td>
             <td>${motionBadge}</td>
-            <td>${dignityBadge}</td>
             <td>${combustionBadge}</td>
             <td>${eclipseBadge}</td>
           </tr>`;
@@ -699,7 +666,9 @@
       }
 
       const ev = PLANETARY_EVENTS[this.activeEventIndex];
-      if (this.dom.displayDateTop) this.dom.displayDateTop.textContent = ev.date;
+      if (this.dom.displayDateTop) {
+        this.dom.displayDateTop.textContent = ev.date.trim().split(" ")[0];
+      }
     }
 
     highlightActiveEventCard() {
