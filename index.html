@@ -21,12 +21,12 @@
         <p class="subtitle" id="brandSubtitle">Nirayana Lahiri • Mean Nodes • North Indian Kundli</p>
       </div>
       <div class="top-nav-status">
+        <span class="active-date-badge" id="displayDateTop">2026-11-10</span>
         <div class="lang-switcher" role="group" aria-label="Language switcher">
           <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिं</button>
         </div>
         <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch to light theme" title="Switch to light theme">☀️</button>
-        <span class="active-date-badge" id="displayDateTop">2026-11-10</span>
       </div>
     </header>
 
@@ -46,22 +46,7 @@
           </div>
         </div>
 
-        <div class="svg-stage-wrapper">
-          <div id="rippleOverlay" class="ripple-overlay-layer"></div>
-          <svg id="kundliSvg" viewBox="0 0 1000 1000" class="kundli-svg">
-            <g class="kundli-framework">
-              <rect x="10" y="10" width="980" height="980" fill="none" stroke="var(--gold-line)" stroke-width="3"/>
-              <line x1="10" y1="10" x2="990" y2="990" stroke="var(--gold-line)" stroke-width="2.2"/>
-              <line x1="990" y1="10" x2="10" y2="990" stroke="var(--gold-line)" stroke-width="2.2"/>
-              <polygon points="500,10 990,500 500,990 10,500" fill="none" stroke="var(--gold-line)" stroke-width="2.5"/>
-            </g>
-
-            <g id="houseRashiNumbers" class="rashi-labels"></g>
-            <g id="grahaLayer" class="grahas-layer"></g>
-          </svg>
-        </div>
-
-        <!-- Chart Controls (Lagna and Prev/Next) -->
+        <!-- Lagna / Moon Ref Chooser Above Chart -->
         <div class="chart-controls-panel">
           <div class="rashi-control-group">
             <label for="lagnaSelect" id="lagnaLabel">Lagna / Moon Ref:</label>
@@ -80,7 +65,25 @@
               <option value="12">12. Meena (Pisces)</option>
             </select>
           </div>
+        </div>
 
+        <div class="svg-stage-wrapper">
+          <div id="rippleOverlay" class="ripple-overlay-layer"></div>
+          <svg id="kundliSvg" viewBox="0 0 1000 1000" class="kundli-svg">
+            <g class="kundli-framework">
+              <rect x="10" y="10" width="980" height="980" fill="none" stroke="var(--gold-line)" stroke-width="3"/>
+              <line x1="10" y1="10" x2="990" y2="990" stroke="var(--gold-line)" stroke-width="2.2"/>
+              <line x1="990" y1="10" x2="10" y2="990" stroke="var(--gold-line)" stroke-width="2.2"/>
+              <polygon points="500,10 990,500 500,990 10,500" fill="none" stroke="var(--gold-line)" stroke-width="2.5"/>
+            </g>
+
+            <g id="houseRashiNumbers" class="rashi-labels"></g>
+            <g id="grahaLayer" class="grahas-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Prev / Next Playback Controls Below Chart -->
+        <div class="chart-controls-panel chart-playback-panel">
           <div class="playback-controls-group">
             <button id="btnPrev" class="btn" title="Previous Event (Left Arrow)">◀ Prev</button>
             <button id="btnNext" class="btn" title="Next Event (Right Arrow)">Next ▶</button>
