@@ -213,7 +213,9 @@ const UI_TEXT = {
   filteredCount: (shown, total) => (shown === total ? `${total} घटनाएं` : `${shown} / ${total} घटनाएं`),
   monthNames: ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
   swapToTimelineTitle: "गोचर समयरेखा के साथ स्थान बदलें",
-  swapToSpotlightTitle: "वर्तमान सक्रिय घटना के साथ स्थान बदलें"
+  swapToSpotlightTitle: "वर्तमान सक्रिय घटना के साथ स्थान बदलें",
+  showTableLabel: "ग्रह स्थिति तालिका दिखाएं",
+  hideTableLabel: "ग्रह स्थिति तालिका छिपाएं"
 };
 
 

@@ -4,6 +4,8 @@
     moon: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
     chevronLeft: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
     chevronRight: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
+    chevronDown: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+    chevronUp: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>`,
     retro: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
     direct: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
     combust: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
@@ -26,13 +28,14 @@
       this.filterMonth = this.resolveInitialMonth();
       const savedTimelineTop = this.getStorage("jyotish-timeline-top");
       this.timelineOnTop = savedTimelineTop === null ? true : savedTimelineTop === "true";
+      this.tableExpanded = this.getStorage("jyotish-table-expanded") === "true";
       this.planetPositions = {};
       this.activeAnimations = {};
       this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
 
       this.initDOMElements();
       this.initTheme();
-      this.applyPanelOrder();
+      this.applyTableState();
       this.applyStaticTranslations();
       this.renderHouseRashiLabels();
       this.renderEventsFeed();
@@ -181,6 +184,41 @@
       }
 
       this.populateFilterOptions();
+      this.updateTableToggleButton();
+    }
+
+    updateTableToggleButton() {
+      const { UI_TEXT } = this.data;
+      if (!this.dom.toggleTableBtn) return;
+      const label = this.tableExpanded ? UI_TEXT.hideTableLabel : UI_TEXT.showTableLabel;
+      const icon = this.tableExpanded ? ICONS.chevronUp : ICONS.chevronDown;
+      this.dom.toggleTableBtn.innerHTML = `<span>${label}</span>${icon}`;
+      this.dom.toggleTableBtn.setAttribute("aria-expanded", String(this.tableExpanded));
+    }
+
+    applyTableState() {
+      document.documentElement.setAttribute("data-table-expanded", String(this.tableExpanded));
+      if (this.dom.tableContainer) {
+        this.dom.tableContainer.hidden = !this.tableExpanded;
+      }
+      if (!this.tableExpanded) {
+        this.timelineOnTop = true;
+      }
+      this.applyPanelOrder();
+      document.querySelectorAll(".swap-panel-btn").forEach((btn) => {
+        btn.disabled = !this.tableExpanded;
+      });
+      [this.dom.panelSpotlight, this.dom.panelTimeline].forEach((panel) => {
+        if (panel) panel.setAttribute("draggable", String(this.tableExpanded));
+      });
+      this.updateTableToggleButton();
+    }
+
+    toggleTable() {
+      this.tableExpanded = !this.tableExpanded;
+      this.setStorage("jyotish-table-expanded", String(this.tableExpanded));
+      this.applyTableState();
+      requestAnimationFrame(() => this.highlightActiveEventCard(true));
     }
 
     populateFilterOptions() {
@@ -223,6 +261,7 @@
     }
 
     swapPanels() {
+      if (!this.tableExpanded) return;
       this.timelineOnTop = !this.timelineOnTop;
       this.setStorage("jyotish-timeline-top", String(this.timelineOnTop));
       this.applyPanelOrder();
@@ -282,7 +321,9 @@
         slotTopRight: document.getElementById("slotTopRight"),
         slotBottom: document.getElementById("slotBottom"),
         panelSpotlight: document.getElementById("panelSpotlight"),
-        panelTimeline: document.getElementById("panelTimeline")
+        panelTimeline: document.getElementById("panelTimeline"),
+        toggleTableBtn: document.getElementById("toggleTableBtn"),
+        tableContainer: document.getElementById("tableContainer")
       };
     }
 
@@ -323,6 +364,10 @@
           this.renderEventsFeed();
           requestAnimationFrame(() => this.highlightActiveEventCard(true));
         });
+      }
+
+      if (this.dom.toggleTableBtn) {
+        this.dom.toggleTableBtn.addEventListener("click", () => this.toggleTable());
       }
 
       document.querySelectorAll(".swap-panel-btn").forEach((btn) => {
@@ -677,7 +722,7 @@
 
       panels.forEach((panel) => {
         panel.addEventListener("dragstart", (e) => {
-          if (e.target && e.target.closest("select, button, .events-single-list")) {
+          if (!this.tableExpanded || (e.target && e.target.closest("select, button, .events-single-list"))) {
             e.preventDefault();
             return;
           }

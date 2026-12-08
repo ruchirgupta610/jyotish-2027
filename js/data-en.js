@@ -203,7 +203,9 @@ const UI_TEXT = {
   filteredCount: (shown, total) => (shown === total ? `${total} events` : `${shown} / ${total} events`),
   monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   swapToTimelineTitle: "Swap with Transit Timeline",
-  swapToSpotlightTitle: "Swap with Current Active Event"
+  swapToSpotlightTitle: "Swap with Current Active Event",
+  showTableLabel: "Show Planetary Positions",
+  hideTableLabel: "Hide Planetary Positions"
 };
 
 
