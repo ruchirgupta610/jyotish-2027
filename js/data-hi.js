@@ -212,7 +212,8 @@ const UI_TEXT = {
   noMatchingEvents: "चयनित फ़िल्टर के लिए कोई गोचर घटना नहीं है।",
   filteredCount: (shown, total) => (shown === total ? `${total} घटनाएं` : `${shown} / ${total} घटनाएं`),
   monthNames: ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
-  swapPanelsTitle: "सक्रिय घटना और समयरेखा का स्थान बदलें"
+  swapToTimelineTitle: "गोचर समयरेखा के साथ स्थान बदलें",
+  swapToSpotlightTitle: "वर्तमान सक्रिय घटना के साथ स्थान बदलें"
 };
 
 

@@ -202,7 +202,8 @@ const UI_TEXT = {
   noMatchingEvents: "No transit events match the selected filters.",
   filteredCount: (shown, total) => (shown === total ? `${total} events` : `${shown} / ${total} events`),
   monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  swapPanelsTitle: "Swap with Current Active Event / Timeline"
+  swapToTimelineTitle: "Swap with Transit Timeline",
+  swapToSpotlightTitle: "Swap with Current Active Event"
 };
 
 

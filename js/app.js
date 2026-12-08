@@ -24,7 +24,8 @@
       this.selectedLagna = this.resolveInitialLagna();
       this.filterPlanet = "all";
       this.filterMonth = this.resolveInitialMonth();
-      this.panelsSwapped = this.getStorage("jyotish-panels-swapped") === "true";
+      const savedTimelineTop = this.getStorage("jyotish-timeline-top");
+      this.timelineOnTop = savedTimelineTop === null ? true : savedTimelineTop === "true";
       this.planetPositions = {};
       this.activeAnimations = {};
       this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
@@ -168,9 +169,16 @@
         this.dom.lagnaSelect.value = String(this.selectedLagna);
       }
 
-      document.querySelectorAll(".swap-panel-btn").forEach((btn) => {
-        btn.setAttribute("title", UI_TEXT.swapPanelsTitle);
-      });
+      const spotlightSwapBtn = this.dom.panelSpotlight?.querySelector(".swap-panel-btn");
+      if (spotlightSwapBtn) {
+        spotlightSwapBtn.setAttribute("title", UI_TEXT.swapToTimelineTitle);
+        spotlightSwapBtn.setAttribute("aria-label", UI_TEXT.swapToTimelineTitle);
+      }
+      const timelineSwapBtn = this.dom.panelTimeline?.querySelector(".swap-panel-btn");
+      if (timelineSwapBtn) {
+        timelineSwapBtn.setAttribute("title", UI_TEXT.swapToSpotlightTitle);
+        timelineSwapBtn.setAttribute("aria-label", UI_TEXT.swapToSpotlightTitle);
+      }
 
       this.populateFilterOptions();
     }
@@ -204,7 +212,8 @@
     applyPanelOrder() {
       const { slotTopRight, slotBottom, panelSpotlight, panelTimeline } = this.dom;
       if (!slotTopRight || !slotBottom || !panelSpotlight || !panelTimeline) return;
-      if (this.panelsSwapped) {
+      document.documentElement.setAttribute("data-timeline-top", String(this.timelineOnTop));
+      if (this.timelineOnTop) {
         slotTopRight.appendChild(panelTimeline);
         slotBottom.appendChild(panelSpotlight);
       } else {
@@ -214,8 +223,8 @@
     }
 
     swapPanels() {
-      this.panelsSwapped = !this.panelsSwapped;
-      this.setStorage("jyotish-panels-swapped", String(this.panelsSwapped));
+      this.timelineOnTop = !this.timelineOnTop;
+      this.setStorage("jyotish-timeline-top", String(this.timelineOnTop));
       this.applyPanelOrder();
       requestAnimationFrame(() => this.highlightActiveEventCard(true));
     }

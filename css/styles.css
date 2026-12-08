@@ -96,6 +96,10 @@ html[lang="hi"] {
   padding: 0;
 }
 
+html[data-timeline-top="true"] body {
+  zoom: 0.9;
+}
+
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
