@@ -1,3 +1,4 @@
+(function () {
 const BASELINE_EPHEMERIS = {
   Sun:     { rashi: 7,  isRetrograde: false, isCombust: false },
   Mars:    { rashi: 4,  isRetrograde: false, isCombust: false },
@@ -199,7 +200,33 @@ const UI_TEXT = {
   getChangeBadge: (changeType) => CHANGE_TYPE_HINDI[changeType] || changeType,
   isUchchaTitle: (title) => title.includes("उच्च") || title.includes("Uchcha"),
   isNeechaTitle: (title) => title.includes("नीच") || title.includes("Neecha")
+,
+  pageTitle: "2026–2027 वैदिक ग्रह गोचर एवं कुंडली सिम्युलेटर",
+  brandTitle: "ज्योतिष 2026–2027",
+  brandBadge: "गोचर इंजन",
+  subtitle: "निरयण लाहिड़ी • मध्यम राहु-केतु • उत्तर भारतीय कुंडली",
+  chartTag: "● उत्तर भारतीय लग्न कुंडली (भाव-स्थिर)",
+  legendRetro: "वक्री ↺",
+  legendDirect: "मार्गी ↻",
+  legendCombust: "⋆ अस्त",
+  legendUchcha: "उच्च",
+  legendNeecha: "नीच",
+  legendGrahan: "🌑 ग्रहण",
+  lagnaLabel: "लग्न / चंद्र संदर्भ:",
+  btnPrev: "◀ पिछला",
+  btnNext: "अगला ▶",
+  tableTitle: "🪐 प्रत्यक्ष ग्रह स्थिति एवं अवस्था (लाइव)",
+  thPlanet: "ग्रह",
+  thRashi: "वर्तमान राशि",
+  thHouse: "भाव",
+  thMotion: "गति",
+  thDignity: "अवस्था / बल",
+  thCombust: "अस्त",
+  thEclipse: "ग्रहण",
+  spotlightTitle: "वर्तमान सक्रिय घटना",
+  eventsFeedTitle: "कालक्रमानुसार गोचर समयरेखा (दृक पंचांग आधारित)" 
 };
+
 
 const PLANETARY_EVENTS = RAW_EVENTS.map(([id, date, planet, changeType, fromRashi, toRashi, title, details, isSuryaGrahan]) => ({
   id,
@@ -213,7 +240,9 @@ const PLANETARY_EVENTS = RAW_EVENTS.map(([id, date, planet, changeType, fromRash
   isSuryaGrahan: Boolean(isSuryaGrahan)
 }));
 
-window.JYOTISH_DATA = {
+
+window.JYOTISH_DATA = window.JYOTISH_DATA || {};
+window.JYOTISH_DATA.hi = {
   BASELINE_EPHEMERIS,
   RASHI_NAMES,
   HOUSE_CENTROIDS,
@@ -223,3 +252,4 @@ window.JYOTISH_DATA = {
   PLANETARY_EVENTS,
   UI_TEXT
 };
+})();

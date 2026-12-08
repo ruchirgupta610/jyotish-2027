@@ -1,27 +1,20 @@
 (function () {
-  const {
-    BASELINE_EPHEMERIS,
-    RASHI_NAMES,
-    HOUSE_CENTROIDS,
-    GRAHA_CONFIG,
-    UCHCHA_RASHIS,
-    NEECHA_RASHIS,
-    PLANETARY_EVENTS,
-    UI_TEXT
-  } = window.JYOTISH_DATA;
-
   function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
   }
 
   class JyotishEngine {
     constructor() {
+      this.lang = this.resolveInitialLanguage();
+      this.data = window.JYOTISH_DATA[this.lang] || window.JYOTISH_DATA.en;
       this.selectedLagna = 1;
       this.planetPositions = {};
       this.activeAnimations = {};
-      this.currentState = JSON.parse(JSON.stringify(BASELINE_EPHEMERIS));
+      this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
 
       this.initDOMElements();
+      this.initTheme();
+      this.applyStaticTranslations();
       this.renderHouseRashiLabels();
       this.renderEventsFeed();
       this.bindEvents();
@@ -29,6 +22,110 @@
       // Dynamically resolve initial active event based on runtime timestamp
       const initialIndex = this.resolveCurrentEventIndex();
       this.jumpToEvent(initialIndex);
+    }
+
+    resolveInitialLanguage() {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get("lang");
+      if (urlLang === "hi" || urlLang === "en") return urlLang;
+      const saved = localStorage.getItem("jyotish-lang");
+      if (saved === "hi" || saved === "en") return saved;
+      return "en";
+    }
+
+    initTheme() {
+      const savedTheme = localStorage.getItem("jyotish-theme");
+      const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      const initialTheme = (savedTheme === "light" || savedTheme === "dark")
+        ? savedTheme
+        : (prefersLight ? "light" : "dark");
+      this.setTheme(initialTheme, false);
+    }
+
+    setTheme(theme, persist = true) {
+      this.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      if (persist) {
+        localStorage.setItem("jyotish-theme", theme);
+      }
+      if (this.dom.themeToggleBtn) {
+        const isLight = theme === "light";
+        this.dom.themeToggleBtn.textContent = isLight ? "🌙" : "☀️";
+        this.dom.themeToggleBtn.setAttribute(
+          "aria-label",
+          isLight ? "Switch to dark theme" : "Switch to light theme"
+        );
+        this.dom.themeToggleBtn.setAttribute(
+          "title",
+          isLight ? "Switch to dark theme" : "Switch to light theme"
+        );
+      }
+    }
+
+    setLanguage(lang) {
+      if (!window.JYOTISH_DATA[lang] || lang === this.lang) return;
+      this.lang = lang;
+      this.data = window.JYOTISH_DATA[lang];
+      localStorage.setItem("jyotish-lang", lang);
+
+      this.applyStaticTranslations();
+      this.renderHouseRashiLabels();
+      this.renderEventsFeed();
+      this.renderKundliChart(false);
+      this.renderPlanetaryTable();
+      this.highlightActiveEventCard();
+      this.renderSpotlightEventCard();
+      this.updateActiveEventDisplay();
+    }
+
+    applyStaticTranslations() {
+      const { UI_TEXT, RASHI_NAMES } = this.data;
+      document.documentElement.lang = this.lang;
+      document.title = UI_TEXT.pageTitle;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const isActive = btn.dataset.lang === this.lang;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText("brandTitleText", UI_TEXT.brandTitle);
+      setText("brandBadgeText", UI_TEXT.brandBadge);
+      setText("brandSubtitle", UI_TEXT.subtitle);
+      setText("chartTagText", UI_TEXT.chartTag);
+      setText("legendRetroText", UI_TEXT.legendRetro);
+      setText("legendDirectText", UI_TEXT.legendDirect);
+      setText("legendCombustText", UI_TEXT.legendCombust);
+      setText("legendUchchaText", UI_TEXT.legendUchcha);
+      setText("legendNeechaText", UI_TEXT.legendNeecha);
+      setText("legendGrahanText", UI_TEXT.legendGrahan);
+      setText("lagnaLabel", UI_TEXT.lagnaLabel);
+      setText("btnPrev", UI_TEXT.btnPrev);
+      setText("btnNext", UI_TEXT.btnNext);
+      setText("tableTitleText", UI_TEXT.tableTitle);
+      setText("thPlanet", UI_TEXT.thPlanet);
+      setText("thRashi", UI_TEXT.thRashi);
+      setText("thHouse", UI_TEXT.thHouse);
+      setText("thMotion", UI_TEXT.thMotion);
+      setText("thDignity", UI_TEXT.thDignity);
+      setText("thCombust", UI_TEXT.thCombust);
+      setText("thEclipse", UI_TEXT.thEclipse);
+      setText("spotlightHeaderText", UI_TEXT.spotlightTitle);
+      setText("eventsFeedHeaderText", UI_TEXT.eventsFeedTitle);
+
+      if (this.dom.lagnaSelect) {
+        Array.from(this.dom.lagnaSelect.options).forEach((opt) => {
+          const rashiNum = parseInt(opt.value, 10);
+          if (RASHI_NAMES[rashiNum]) {
+            opt.textContent = RASHI_NAMES[rashiNum];
+          }
+        });
+      }
     }
 
     parseEventDate(dateStr) {
@@ -48,6 +145,7 @@
     }
 
     resolveCurrentEventIndex() {
+      const { PLANETARY_EVENTS } = this.data;
       const now = new Date();
       let targetIdx = -1;
       for (let i = 0; i < PLANETARY_EVENTS.length; i++) {
@@ -63,6 +161,7 @@
 
     initDOMElements() {
       this.dom = {
+        themeToggleBtn: document.getElementById("themeToggleBtn"),
         lagnaSelect: document.getElementById("lagnaSelect"),
         btnPrev: document.getElementById("btnPrev"),
         btnNext: document.getElementById("btnNext"),
@@ -81,6 +180,18 @@
     }
 
     bindEvents() {
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.setLanguage(btn.dataset.lang);
+        });
+      });
+
+      if (this.dom.themeToggleBtn) {
+        this.dom.themeToggleBtn.addEventListener("click", () => {
+          this.setTheme(this.theme === "dark" ? "light" : "dark");
+        });
+      }
+
       if (this.dom.lagnaSelect) {
         this.dom.lagnaSelect.addEventListener("change", (e) => {
           this.selectedLagna = parseInt(e.target.value, 10);
@@ -108,6 +219,7 @@
 
     renderHouseRashiLabels() {
       if (!this.dom.houseRashiNumbers) return;
+      const { HOUSE_CENTROIDS } = this.data;
       this.dom.houseRashiNumbers.innerHTML = "";
       for (let house = 1; house <= 12; house++) {
         let rashi = (this.selectedLagna + house - 1);
@@ -126,6 +238,7 @@
     }
 
     renderKundliChart(animate = true) {
+      const { HOUSE_CENTROIDS, PLANETARY_EVENTS } = this.data;
       const houseOccupants = {};
       for (let h = 1; h <= 12; h++) houseOccupants[h] = [];
 
@@ -151,10 +264,10 @@
           const eventChangeType = isEventSubject ? activeEv.changeType : null;
 
           this.renderOrUpdateGrahaSVG(
-            planet, targetX, targetY, animate, isSuryaGrahanActive, eventChangeType
+            planet, targetX, targetY, animate, isSuryaGrahanActive
           );
 
-          if (isEventSubject && eventChangeType && eventChangeType !== "TRANSIT") {
+          if (animate && isEventSubject && eventChangeType && eventChangeType !== "TRANSIT") {
             this.triggerOrkutRipple(targetX, targetY, eventChangeType);
           }
         });
@@ -254,6 +367,7 @@
 
     renderOrUpdateGrahaSVG(planet, targetX, targetY, animate = true, isSuryaGrahanActive = false) {
       if (!this.dom.grahaLayer) return;
+      const { GRAHA_CONFIG, UCHCHA_RASHIS, NEECHA_RASHIS } = this.data;
 
       const id = `graha-node-${planet.name}`;
       let group = document.getElementById(id);
@@ -343,6 +457,7 @@
 
     renderPlanetaryTable() {
       if (!this.dom.grahaTableBody) return;
+      const { PLANETARY_EVENTS, GRAHA_CONFIG, RASHI_NAMES, UCHCHA_RASHIS, NEECHA_RASHIS, UI_TEXT } = this.data;
       const activeEv = this.activeEventIndex >= 0 ? PLANETARY_EVENTS[this.activeEventIndex] : null;
       const activePlanetName = activeEv ? activeEv.planet : null;
 
@@ -425,6 +540,7 @@
     }
 
     getDignityTag(title) {
+      const { UI_TEXT } = this.data;
       if (UI_TEXT.isUchchaTitle(title)) return `<span class="dignity-pill-uchha">${UI_TEXT.pillUchcha}</span>`;
       if (UI_TEXT.isNeechaTitle(title)) return `<span class="dignity-pill-neecha">${UI_TEXT.pillNeecha}</span>`;
       return "";
@@ -432,6 +548,7 @@
 
     renderEventsFeed() {
       if (!this.dom.eventsList) return;
+      const { PLANETARY_EVENTS, GRAHA_CONFIG, UI_TEXT } = this.data;
       this.dom.eventsList.innerHTML = "";
 
       PLANETARY_EVENTS.forEach((event, idx) => {
@@ -466,6 +583,7 @@
     }
 
     navigateEvent(step) {
+      const { PLANETARY_EVENTS } = this.data;
       const nextIdx = this.activeEventIndex + step;
       if (nextIdx >= -1 && nextIdx < PLANETARY_EVENTS.length) {
         this.jumpToEvent(nextIdx);
@@ -473,6 +591,7 @@
     }
 
     jumpToEvent(targetIdx) {
+      const { BASELINE_EPHEMERIS, PLANETARY_EVENTS } = this.data;
       this.activeEventIndex = targetIdx;
       this.currentState = JSON.parse(JSON.stringify(BASELINE_EPHEMERIS));
 
@@ -497,6 +616,7 @@
 
     renderSpotlightEventCard() {
       if (!this.dom.currentEventBox) return;
+      const { PLANETARY_EVENTS, GRAHA_CONFIG, UI_TEXT } = this.data;
 
       if (this.activeEventIndex === -1) {
         if (this.dom.spotlightIndexTag) this.dom.spotlightIndexTag.textContent = UI_TEXT.spotlightBaselineTag;
@@ -540,6 +660,7 @@
     }
 
     updateActiveEventDisplay() {
+      const { PLANETARY_EVENTS } = this.data;
       if (this.dom.btnPrev) {
         this.dom.btnPrev.disabled = (this.activeEventIndex <= -1);
       }

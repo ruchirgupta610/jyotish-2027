@@ -1,3 +1,4 @@
+(function () {
 const BASELINE_EPHEMERIS = {
   Sun:     { rashi: 7,  isRetrograde: false, isCombust: false },
   Mars:    { rashi: 4,  isRetrograde: false, isCombust: false },
@@ -189,7 +190,33 @@ const UI_TEXT = {
   getChangeBadge: (changeType) => changeType,
   isUchchaTitle: (title) => title.includes("Uchha"),
   isNeechaTitle: (title) => title.includes("Neecha")
+,
+  pageTitle: "2026–2027 Vedic Planetary Transits & Kundli Simulator",
+  brandTitle: "JYOTISH 2026–2027",
+  brandBadge: "TRANSIT ENGINE",
+  subtitle: "Nirayana Lahiri • Mean Nodes • North Indian Kundli",
+  chartTag: "● NORTH INDIAN KUNDLI (BHAVA-FIXED)",
+  legendRetro: "Vakri ↺",
+  legendDirect: "Margi ↻",
+  legendCombust: "⋆ Combust",
+  legendUchcha: "Uchcha",
+  legendNeecha: "Neecha",
+  legendGrahan: "🌑 Grahan",
+  lagnaLabel: "Lagna / Moon Ref:",
+  btnPrev: "◀ Prev",
+  btnNext: "Next ▶",
+  tableTitle: "🪐 LIVE PLANETARY POSITIONS & CONDITIONS",
+  thPlanet: "Planet",
+  thRashi: "Current Rashi",
+  thHouse: "House",
+  thMotion: "Motion",
+  thDignity: "Dignity",
+  thCombust: "Combust",
+  thEclipse: "Eclipse",
+  spotlightTitle: "Current Active Event",
+  eventsFeedTitle: "CHRONOLOGICAL TRANSIT TIMELINE (DRIK PANCHANG)" 
 };
+
 
 const PLANETARY_EVENTS = RAW_EVENTS.map(([id, date, planet, changeType, fromRashi, toRashi, title, details, isSuryaGrahan]) => ({
   id,
@@ -203,7 +230,9 @@ const PLANETARY_EVENTS = RAW_EVENTS.map(([id, date, planet, changeType, fromRash
   isSuryaGrahan: Boolean(isSuryaGrahan)
 }));
 
-window.JYOTISH_DATA = {
+
+window.JYOTISH_DATA = window.JYOTISH_DATA || {};
+window.JYOTISH_DATA.en = {
   BASELINE_EPHEMERIS,
   RASHI_NAMES,
   HOUSE_CENTROIDS,
@@ -213,3 +242,4 @@ window.JYOTISH_DATA = {
   PLANETARY_EVENTS,
   UI_TEXT
 };
+})();

@@ -6,18 +6,26 @@
   <title>2026–2027 Vedic Planetary Transits & Kundli Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-container">
-    <!-- 1. Header Bar: Clean Title & Date Badge (No Om icon) -->
+    <!-- 1. Header Bar: Title, Language Switcher, Theme Toggle & Date Badge -->
     <header class="top-nav">
       <div class="brand">
-        <h1>JYOTISH 2026–2027 <span class="badge-accent">TRANSIT ENGINE</span></h1>
-        <p class="subtitle">Nirayana Lahiri • Mean Nodes • North Indian Kundli</p>
+        <h1>
+          <span id="brandTitleText">JYOTISH 2026–2027</span>
+          <span class="badge-accent" id="brandBadgeText">TRANSIT ENGINE</span>
+        </h1>
+        <p class="subtitle" id="brandSubtitle">Nirayana Lahiri • Mean Nodes • North Indian Kundli</p>
       </div>
       <div class="top-nav-status">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिं</button>
+        </div>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch to light theme" title="Switch to light theme">☀️</button>
         <span class="active-date-badge" id="displayDateTop">2026-11-10</span>
       </div>
     </header>
@@ -27,14 +35,14 @@
       <!-- Left Column (40%): Chart Card -->
       <section class="chart-card">
         <div class="chart-header">
-          <span class="chart-tag">● NORTH INDIAN KUNDLI (BHAVA-FIXED)</span>
+          <span class="chart-tag" id="chartTagText">● NORTH INDIAN KUNDLI (BHAVA-FIXED)</span>
           <div class="legend-pills">
-            <span class="legend-pill"><span class="motion-dot retro-dot"></span> Vakri ↺</span>
-            <span class="legend-pill"><span class="motion-dot direct-dot"></span> Margi ↻</span>
-            <span class="legend-pill">⋆ Combust</span>
-            <span class="legend-pill"><span style="color:#10b981;font-weight:900;">⬆</span> Uchcha</span>
-            <span class="legend-pill"><span style="color:#ef4444;font-weight:900;">⬇</span> Neecha</span>
-            <span class="legend-pill">🌑 Grahan</span>
+            <span class="legend-pill"><span class="motion-dot retro-dot"></span> <span id="legendRetroText">Vakri ↺</span></span>
+            <span class="legend-pill"><span class="motion-dot direct-dot"></span> <span id="legendDirectText">Margi ↻</span></span>
+            <span class="legend-pill" id="legendCombustText">⋆ Combust</span>
+            <span class="legend-pill"><span style="color:#10b981;font-weight:900;">⬆</span> <span id="legendUchchaText">Uchcha</span></span>
+            <span class="legend-pill"><span style="color:#ef4444;font-weight:900;">⬇</span> <span id="legendNeechaText">Neecha</span></span>
+            <span class="legend-pill" id="legendGrahanText">🌑 Grahan</span>
           </div>
         </div>
 
@@ -53,10 +61,10 @@
           </svg>
         </div>
 
-        <!-- Chart Controls (Only Lagna and Prev/Next) -->
+        <!-- Chart Controls (Lagna and Prev/Next) -->
         <div class="chart-controls-panel">
           <div class="rashi-control-group">
-            <label for="lagnaSelect">Lagna / Moon Ref:</label>
+            <label for="lagnaSelect" id="lagnaLabel">Lagna / Moon Ref:</label>
             <select id="lagnaSelect" class="styled-select">
               <option value="1" selected>1. Mesha (Aries)</option>
               <option value="2">2. Vrishabha (Taurus)</option>
@@ -80,11 +88,11 @@
         </div>
       </section>
 
-      <!-- Right Column (60%): Shifted Planetary Status Table & Active Event Spotlight Below It -->
+      <!-- Right Column (60%): Live Status Table & Active Event Spotlight -->
       <section class="right-column-container">
         <div class="status-table-card">
           <div class="status-table-header">
-            <h3 class="table-title">🪐 LIVE PLANETARY POSITIONS & CONDITIONS</h3>
+            <h3 class="table-title" id="tableTitleText">🪐 LIVE PLANETARY POSITIONS & CONDITIONS</h3>
             <span class="active-index" id="activeGrahaHighlightBadge">Baseline Positions</span>
           </div>
 
@@ -92,13 +100,13 @@
             <table class="graha-table">
               <thead>
                 <tr>
-                  <th style="width: 16%;">Planet</th>
-                  <th style="width: 22%;">Current Rashi</th>
-                  <th style="width: 10%;">House</th>
-                  <th style="width: 14%;">Motion</th>
-                  <th style="width: 14%;">Dignity</th>
-                  <th style="width: 12%;">Combust</th>
-                  <th style="width: 12%;">Eclipse</th>
+                  <th id="thPlanet" style="width: 16%;">Planet</th>
+                  <th id="thRashi" style="width: 22%;">Current Rashi</th>
+                  <th id="thHouse" style="width: 10%;">House</th>
+                  <th id="thMotion" style="width: 14%;">Motion</th>
+                  <th id="thDignity" style="width: 14%;">Dignity</th>
+                  <th id="thCombust" style="width: 12%;">Combust</th>
+                  <th id="thEclipse" style="width: 12%;">Eclipse</th>
                 </tr>
               </thead>
               <tbody id="grahaTableBody">
@@ -111,7 +119,7 @@
         <!-- Spotlight: Active Event Display Below Table -->
         <div class="current-event-spotlight">
           <div class="spotlight-header">
-            <span>Current Active Event</span>
+            <span id="spotlightHeaderText">Current Active Event</span>
             <span id="spotlightIndexTag" style="font-family:var(--font-mono);">Baseline</span>
           </div>
           <div id="currentEventBox" class="spotlight-card-content">
@@ -125,7 +133,7 @@
     <section class="bottom-events-section">
       <div class="events-feed-wrapper">
         <div class="event-feed-header">
-          <span>CHRONOLOGICAL TRANSIT TIMELINE (DRIK PANCHANG)</span>
+          <span id="eventsFeedHeaderText">CHRONOLOGICAL TRANSIT TIMELINE (DRIK PANCHANG)</span>
           <span id="eventCountBadge">105 events</span>
         </div>
         <div id="eventsList" class="events-single-list"></div>
@@ -140,6 +148,7 @@
   </div>
 
   <script src="js/data-en.js"></script>
+  <script src="js/data-hi.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
