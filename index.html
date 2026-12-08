@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <div class="app-container">
@@ -84,17 +84,27 @@
         </div>
       </section>
 
-      <!-- Right Column (60%): Active Event Spotlight + Live Status Table in Same Panel -->
+      <!-- Right Column (60%): Swappable Panel Slot A + Live Status Table -->
       <section class="right-column-container">
         <div class="status-table-card">
-          <!-- Spotlight: Active Event Display Above Table -->
-          <div class="spotlight-block">
-            <div class="spotlight-header">
-              <span id="spotlightHeaderText">Current Active Event</span>
-              <span id="spotlightIndexTag" style="font-family:var(--font-mono);">Baseline</span>
-            </div>
-            <div id="currentEventBox" class="spotlight-card-content">
-              <!-- Populated via script -->
+          <div id="slotTopRight" class="panel-drop-slot" data-slot="top-right">
+            <!-- Swappable Panel: Current Active Event -->
+            <div id="panelSpotlight" class="spotlight-block swappable-panel" draggable="true">
+              <div class="spotlight-header panel-drag-handle">
+                <span class="panel-title-wrap">
+                  <svg class="ui-icon ui-icon-sm drag-grip-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></svg>
+                  <span id="spotlightHeaderText">Current Active Event</span>
+                </span>
+                <span class="panel-header-actions">
+                  <span id="spotlightIndexTag" style="font-family:var(--font-mono);">Baseline</span>
+                  <button type="button" class="swap-panel-btn" title="Swap panels" aria-label="Swap Current Active Event and Chronological Transit Timeline">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                  </button>
+                </span>
+              </div>
+              <div id="currentEventBox" class="spotlight-card-content">
+                <!-- Populated via script -->
+              </div>
             </div>
           </div>
 
@@ -119,14 +129,26 @@
       </section>
     </main>
 
-    <!-- 3. Bottom Chronological Events Feed -->
+    <!-- 3. Bottom Swappable Panel Slot B -->
     <section class="bottom-events-section">
-      <div class="events-feed-wrapper">
-        <div class="event-feed-header">
-          <span id="eventsFeedHeaderText">CHRONOLOGICAL TRANSIT TIMELINE (DRIK PANCHANG)</span>
-          <span id="eventCountBadge">105 events</span>
+      <div id="slotBottom" class="panel-drop-slot" data-slot="bottom">
+        <div id="panelTimeline" class="events-feed-wrapper swappable-panel" draggable="true">
+          <div class="event-feed-header panel-drag-handle">
+            <span class="panel-title-wrap">
+              <svg class="ui-icon ui-icon-sm drag-grip-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></svg>
+              <span id="eventsFeedHeaderText">CHRONOLOGICAL TRANSIT TIMELINE</span>
+            </span>
+            <div class="timeline-controls">
+              <select id="filterPlanet" class="styled-select filter-select" aria-label="Filter by planet"></select>
+              <select id="filterMonth" class="styled-select filter-select" aria-label="Filter by month"></select>
+              <span id="eventCountBadge">105 events</span>
+              <button type="button" class="swap-panel-btn" title="Swap panels" aria-label="Swap Current Active Event and Chronological Transit Timeline">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="eventsList" class="events-single-list"></div>
         </div>
-        <div id="eventsList" class="events-single-list"></div>
       </div>
     </section>
 
@@ -137,8 +159,8 @@
     </footer>
   </div>
 
-  <script src="js/data-en.js?v=4"></script>
-  <script src="js/data-hi.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/data-en.js?v=5"></script>
+  <script src="js/data-hi.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

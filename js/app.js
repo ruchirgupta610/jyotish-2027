@@ -22,12 +22,16 @@
       this.lang = this.resolveInitialLanguage();
       this.data = window.JYOTISH_DATA[this.lang] || window.JYOTISH_DATA.en;
       this.selectedLagna = this.resolveInitialLagna();
+      this.filterPlanet = "all";
+      this.filterMonth = this.resolveInitialMonth();
+      this.panelsSwapped = this.getStorage("jyotish-panels-swapped") === "true";
       this.planetPositions = {};
       this.activeAnimations = {};
       this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
 
       this.initDOMElements();
       this.initTheme();
+      this.applyPanelOrder();
       this.applyStaticTranslations();
       this.renderHouseRashiLabels();
       this.renderEventsFeed();
@@ -36,6 +40,13 @@
       // Dynamically resolve initial active event based on runtime timestamp
       const initialIndex = this.resolveCurrentEventIndex();
       this.jumpToEvent(initialIndex);
+    }
+
+    resolveInitialMonth() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      if (ym >= "2026-11" && ym <= "2027-12") return ym;
+      return "all";
     }
 
     getStorage(key) {
@@ -156,6 +167,56 @@
         });
         this.dom.lagnaSelect.value = String(this.selectedLagna);
       }
+
+      document.querySelectorAll(".swap-panel-btn").forEach((btn) => {
+        btn.setAttribute("title", UI_TEXT.swapPanelsTitle);
+      });
+
+      this.populateFilterOptions();
+    }
+
+    populateFilterOptions() {
+      const { UI_TEXT } = this.data;
+
+      if (this.dom.filterPlanet) {
+        const planets = ["Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+        this.dom.filterPlanet.innerHTML = `<option value="all">${UI_TEXT.allPlanets}</option>` +
+          planets.map((p) => `<option value="${p}">${UI_TEXT.getPlanetName(p)}</option>`).join("");
+        this.dom.filterPlanet.value = this.filterPlanet;
+      }
+
+      if (this.dom.filterMonth) {
+        const months = [
+          "2026-11", "2026-12",
+          "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06",
+          "2027-07", "2027-08", "2027-09", "2027-10", "2027-11", "2027-12"
+        ];
+        this.dom.filterMonth.innerHTML = `<option value="all">${UI_TEXT.allMonths}</option>` +
+          months.map((ym) => {
+            const [y, m] = ym.split("-").map(Number);
+            const label = `${UI_TEXT.monthNames[m - 1]} ${y}`;
+            return `<option value="${ym}">${label}</option>`;
+          }).join("");
+        this.dom.filterMonth.value = this.filterMonth;
+      }
+    }
+
+    applyPanelOrder() {
+      const { slotTopRight, slotBottom, panelSpotlight, panelTimeline } = this.dom;
+      if (!slotTopRight || !slotBottom || !panelSpotlight || !panelTimeline) return;
+      if (this.panelsSwapped) {
+        slotTopRight.appendChild(panelTimeline);
+        slotBottom.appendChild(panelSpotlight);
+      } else {
+        slotTopRight.appendChild(panelSpotlight);
+        slotBottom.appendChild(panelTimeline);
+      }
+    }
+
+    swapPanels() {
+      this.panelsSwapped = !this.panelsSwapped;
+      this.setStorage("jyotish-panels-swapped", String(this.panelsSwapped));
+      this.applyPanelOrder();
     }
 
     parseEventDate(dateStr) {
@@ -205,7 +266,13 @@
         grahaTableBody: document.getElementById("grahaTableBody"),
         activeGrahaHighlightBadge: document.getElementById("activeGrahaHighlightBadge"),
         currentEventBox: document.getElementById("currentEventBox"),
-        spotlightIndexTag: document.getElementById("spotlightIndexTag")
+        spotlightIndexTag: document.getElementById("spotlightIndexTag"),
+        filterPlanet: document.getElementById("filterPlanet"),
+        filterMonth: document.getElementById("filterMonth"),
+        slotTopRight: document.getElementById("slotTopRight"),
+        slotBottom: document.getElementById("slotBottom"),
+        panelSpotlight: document.getElementById("panelSpotlight"),
+        panelTimeline: document.getElementById("panelTimeline")
       };
     }
 
@@ -231,6 +298,31 @@
           this.renderPlanetaryTable();
         });
       }
+
+      if (this.dom.filterPlanet) {
+        this.dom.filterPlanet.addEventListener("change", (e) => {
+          this.filterPlanet = e.target.value;
+          this.renderEventsFeed();
+          this.highlightActiveEventCard();
+        });
+      }
+
+      if (this.dom.filterMonth) {
+        this.dom.filterMonth.addEventListener("change", (e) => {
+          this.filterMonth = e.target.value;
+          this.renderEventsFeed();
+          this.highlightActiveEventCard();
+        });
+      }
+
+      document.querySelectorAll(".swap-panel-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.swapPanels();
+        });
+      });
+
+      this.bindDragAndDrop();
 
       if (this.dom.btnNext) this.dom.btnNext.addEventListener("click", () => this.navigateEvent(1));
       if (this.dom.btnPrev) this.dom.btnPrev.addEventListener("click", () => this.navigateEvent(-1));
@@ -560,12 +652,73 @@
       return "";
     }
 
+    bindDragAndDrop() {
+      const panels = [this.dom.panelSpotlight, this.dom.panelTimeline].filter(Boolean);
+      const slots = [this.dom.slotTopRight, this.dom.slotBottom].filter(Boolean);
+      let draggedPanelId = null;
+
+      panels.forEach((panel) => {
+        panel.addEventListener("dragstart", (e) => {
+          if (e.target && e.target.closest("select, button, .events-single-list")) {
+            e.preventDefault();
+            return;
+          }
+          draggedPanelId = panel.id;
+          panel.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", panel.id);
+          }
+        });
+
+        panel.addEventListener("dragend", () => {
+          panel.classList.remove("dragging");
+          draggedPanelId = null;
+          slots.forEach((s) => s.classList.remove("drag-over"));
+        });
+      });
+
+      slots.forEach((slot) => {
+        slot.addEventListener("dragover", (e) => {
+          if (!draggedPanelId) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+          slot.classList.add("drag-over");
+        });
+
+        slot.addEventListener("dragleave", (e) => {
+          if (!slot.contains(e.relatedTarget)) {
+            slot.classList.remove("drag-over");
+          }
+        });
+
+        slot.addEventListener("drop", (e) => {
+          e.preventDefault();
+          slot.classList.remove("drag-over");
+          const panelId = draggedPanelId || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+          const draggedEl = panelId ? document.getElementById(panelId) : null;
+          if (draggedEl && !slot.contains(draggedEl)) {
+            this.swapPanels();
+          }
+        });
+      });
+    }
+
     renderEventsFeed() {
       if (!this.dom.eventsList) return;
       const { PLANETARY_EVENTS, GRAHA_CONFIG, UI_TEXT } = this.data;
       this.dom.eventsList.innerHTML = "";
 
+      let shownCount = 0;
+
       PLANETARY_EVENTS.forEach((event, idx) => {
+        const matchesPlanet = (this.filterPlanet === "all" || event.planet === this.filterPlanet);
+        const eventYM = event.date.trim().slice(0, 7);
+        const matchesMonth = (this.filterMonth === "all" || eventYM === this.filterMonth);
+
+        if (!matchesPlanet || !matchesMonth) return;
+        shownCount++;
+
         const item = document.createElement("div");
         item.className = "event-item";
         item.id = `event-card-${idx}`;
@@ -591,8 +744,12 @@
         this.dom.eventsList.appendChild(item);
       });
 
+      if (shownCount === 0) {
+        this.dom.eventsList.innerHTML = `<div class="empty-events-msg">${UI_TEXT.noMatchingEvents}</div>`;
+      }
+
       if (this.dom.eventCountBadge) {
-        this.dom.eventCountBadge.textContent = UI_TEXT.eventCount(PLANETARY_EVENTS.length);
+        this.dom.eventCountBadge.textContent = UI_TEXT.filteredCount(shownCount, PLANETARY_EVENTS.length);
       }
     }
 

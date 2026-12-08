@@ -609,6 +609,102 @@ body {
   text-transform: uppercase;
 }
 
+/* Swappable Panels & Drag/Drop */
+.panel-drop-slot {
+  border-radius: 12px;
+  transition: outline 0.15s ease, background-color 0.15s ease;
+}
+
+.panel-drop-slot.drag-over {
+  outline: 2px dashed var(--gold-line);
+  outline-offset: 4px;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.swappable-panel.dragging {
+  opacity: 0.55;
+}
+
+.panel-drag-handle {
+  cursor: grab;
+}
+
+.panel-drag-handle:active {
+  cursor: grabbing;
+}
+
+.panel-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drag-grip-icon {
+  opacity: 0.65;
+}
+
+.panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swap-panel-btn {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  padding: 3px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  touch-action: manipulation;
+}
+
+.swap-panel-btn:hover {
+  color: var(--accent-gold-text);
+  border-color: var(--gold-line);
+  background: var(--bg-surface-hover);
+}
+
+.timeline-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-select {
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  min-height: 28px;
+  flex: 0 1 auto;
+}
+
+.empty-events-msg {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+#slotTopRight .events-feed-wrapper {
+  max-height: 310px;
+}
+
+#slotTopRight .events-single-list {
+  max-height: 240px;
+}
+
+#slotBottom .spotlight-block {
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  padding: 14px 16px;
+}
+
 /* 3. Bottom Events Feed Section */
 .bottom-events-section {
   width: 100%;

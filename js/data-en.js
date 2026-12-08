@@ -63,8 +63,8 @@ const RAW_EVENTS = [
   ["EV-26-05", "2026-11-16 07:48 PM", "Sun", "TRANSIT", 7, 8, "Surya enters Vrishchika (8) (Vrishchika Sankranti)", "Sun transits from Libra into Scorpio.", false],
   ["EV-26-06", "2026-11-22 05:38 PM", "Venus", "TRANSIT", 6, 7, "Venus enters Tula (7) (Swakshetra)", "Venus leaves debilitation and enters own sign Libra.", false],
   ["EV-26-07", "2026-12-02 05:30 PM", "Mercury", "TRANSIT", 7, 8, "Mercury enters Vrishchika (8)", "Mercury transits from Libra into Scorpio.", false],
-  ["EV-26-08", "2026-12-05 07:28 PM", "Rahu", "TRANSIT", 11, 10, "Mean Rahu enters Makara (10)", "Mean Node Rahu retrogrades from Aquarius into Capricorn.", false],
-  ["EV-26-09", "2026-12-05 07:28 PM", "Ketu", "TRANSIT", 5, 4, "Mean Ketu enters Karka (4)", "Mean Node Ketu retrogrades from Leo into Cancer.", false],
+  ["EV-26-08", "2026-12-05 07:28 PM", "Rahu", "TRANSIT", 11, 10, "Rahu enters Makara (10)", "Rahu retrogrades from Aquarius into Capricorn.", false],
+  ["EV-26-09", "2026-12-05 07:28 PM", "Ketu", "TRANSIT", 5, 4, "Ketu enters Karka (4)", "Ketu retrogrades from Leo into Cancer.", false],
   ["EV-26-10", "2026-12-11 05:00 AM", "Saturn", "DIRECT", 12, 12, "Saturn becomes Progressive (Direct) in Meena (12)", "Saturn resumes forward direct motion in Pisces.", false],
   ["EV-26-11", "2026-12-13 06:25 AM", "Jupiter", "RETROGRADE", 5, 5, "Jupiter becomes Retrograde (Vakri) in Simha (5)", "Jupiter stations retrograde in Leo.", false],
   ["EV-26-12", "2026-12-14 06:20 AM", "Mercury", "COMBUSTION_ON", 8, 8, "Mercury Tara Asta Starts (Combust)", "Mercury enters combustion close to Sun in Scorpio.", false],
@@ -157,7 +157,7 @@ const RAW_EVENTS = [
   ["EV-85", "2027-11-26 12:31 AM", "Mercury", "TRANSIT", 7, 8, "Mercury enters Vrishchika (8)", "Mercury transits into Scorpio.", false],
   ["EV-86", "2027-11-26 07:17 PM", "Jupiter", "TRANSIT", 5, 6, "Jupiter enters Kanya (6)", "Jupiter transits into Kanya (6).", false],
   ["EV-87", "2027-12-15 02:08 AM", "Mercury", "TRANSIT", 8, 9, "Mercury enters Dhanu (9)", "Mercury transits into Sagittarius.", false],
-  ["EV-88", "2027-12-15 08:13 AM", "Venus", "TRANSIT", 9, 10, "Venus enters Makara (10)", "Venus enters Capricorn, joining Mean Rahu.", false],
+  ["EV-88", "2027-12-15 08:13 AM", "Venus", "TRANSIT", 9, 10, "Venus enters Makara (10)", "Venus enters Capricorn, joining Rahu.", false],
   ["EV-89", "2027-12-16 04:41 PM", "Sun", "TRANSIT", 8, 9, "Surya enters Dhanu (9) (Dhanu Sankranti)", "Sun enters Sagittarius, closing annual solar journey.", false],
   ["EV-90", "2027-12-24 08:16 AM", "Saturn", "DIRECT", 12, 12, "Saturn becomes Progressive (Direct) in Meena (12)", "Shani resumes forward direct motion in Pisces.", false],
   ["EV-91", "2027-12-27 01:08 PM", "Mars", "TRANSIT", 9, 10, "Mars enters Makara (10) (Uchcha)", "Mars enters Capricorn, its highest sign of exaltation.", false]
@@ -196,7 +196,13 @@ const UI_TEXT = {
   thCombust: "Combust",
   thEclipse: "Eclipse",
   spotlightTitle: "Current Active Event",
-  eventsFeedTitle: "CHRONOLOGICAL TRANSIT TIMELINE (DRIK PANCHANG)"
+  eventsFeedTitle: "CHRONOLOGICAL TRANSIT TIMELINE",
+  allPlanets: "All Planets",
+  allMonths: "All Months",
+  noMatchingEvents: "No transit events match the selected filters.",
+  filteredCount: (shown, total) => (shown === total ? `${total} events` : `${shown} / ${total} events`),
+  monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  swapPanelsTitle: "Swap with Current Active Event / Timeline"
 };
 
 
