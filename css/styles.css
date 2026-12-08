@@ -26,7 +26,7 @@
   --border-light: #2d3b55;
   --border-row: #141f33;
   --rashi-label-fill: #64748b;
-  --font-heading: 'Cinzel', serif;
+  --font-heading: 'Rozha One', serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -86,8 +86,8 @@ html[data-theme="light"] {
 }
 
 html[lang="hi"] {
-  --font-heading: 'Cinzel', 'Mukta', serif;
-  --font-body: 'Mukta', 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Rozha One', serif;
+  --font-body: 'Martel Sans', 'Plus Jakarta Sans', sans-serif;
 }
 
 * {
@@ -140,8 +140,9 @@ body {
 
 .brand h1 {
   font-family: var(--font-heading);
-  font-size: 1.3rem;
-  letter-spacing: 1px;
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
   color: var(--accent-gold-text);
   display: flex;
   align-items: center;
