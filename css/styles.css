@@ -26,7 +26,7 @@
   --border-light: #2d3b55;
   --border-row: #141f33;
   --rashi-label-fill: #64748b;
-  --font-heading: 'Rozha One', serif;
+  --font-heading: 'Arya', serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -86,8 +86,8 @@ html[data-theme="light"] {
 }
 
 html[lang="hi"] {
-  --font-heading: 'Rozha One', serif;
-  --font-body: 'Martel Sans', 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Arya', serif;
+  --font-body: 'Anek Devanagari', 'Plus Jakarta Sans', sans-serif;
 }
 
 * {
@@ -141,7 +141,7 @@ body {
 .brand h1 {
   font-family: var(--font-heading);
   font-size: 1.55rem;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.5px;
   color: var(--accent-gold-text);
   display: flex;
