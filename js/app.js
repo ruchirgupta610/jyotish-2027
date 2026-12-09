@@ -31,6 +31,7 @@
       this.tableExpanded = this.getStorage("jyotish-table-expanded") === "true";
       this.planetPositions = {};
       this.activeAnimations = {};
+      this.pendingStyleTimers = {};
       this.currentState = JSON.parse(JSON.stringify(this.data.BASELINE_EPHEMERIS));
 
       this.initDOMElements();
@@ -415,6 +416,9 @@
 
     renderKundliChart(animate = true) {
       const { HOUSE_CENTROIDS, PLANETARY_EVENTS } = this.data;
+      Object.values(this.pendingStyleTimers).forEach((timerId) => clearTimeout(timerId));
+      this.pendingStyleTimers = {};
+
       const houseOccupants = {};
       for (let h = 1; h <= 12; h++) houseOccupants[h] = [];
 
@@ -438,21 +442,31 @@
 
           const isEventSubject = (activeEv && activeEv.planet === planet.name);
           const eventChangeType = isEventSubject ? activeEv.changeType : null;
+          const existingNode = document.getElementById(`graha-node-${planet.name}`);
 
-          this.renderOrUpdateGrahaSVG(
-            planet, targetX, targetY, animate, isSuryaGrahanActive
-          );
-
-          if (animate && isEventSubject && eventChangeType && eventChangeType !== "TRANSIT") {
-            this.triggerOrkutRipple(targetX, targetY, eventChangeType);
+          if (animate && isEventSubject && eventChangeType && eventChangeType !== "TRANSIT" && existingNode) {
+            // Keep existing style while converging ripples come in, then transform on impact
+            this.glideGraha(planet.name, existingNode, targetX, targetY);
+            this.triggerOrkutRipple(targetX, targetY, eventChangeType, () => {
+              this.renderOrUpdateGrahaSVG(
+                planet, targetX, targetY, false, isSuryaGrahanActive
+              );
+            });
+          } else {
+            this.renderOrUpdateGrahaSVG(
+              planet, targetX, targetY, animate, isSuryaGrahanActive
+            );
           }
         });
       }
       this.renderPlanetaryTable();
     }
 
-    triggerOrkutRipple(svgX, svgY, changeType) {
-      if (!this.dom.rippleOverlay) return;
+    triggerOrkutRipple(svgX, svgY, changeType, onImpact = null) {
+      if (!this.dom.rippleOverlay) {
+        if (onImpact) onImpact();
+        return;
+      }
 
       const colorMap = {
         RETROGRADE: "239, 68, 68",
@@ -469,36 +483,14 @@
       const posY = (svgY / 1000) * 100;
       this.dom.rippleOverlay.innerHTML = "";
 
-      // 1. Liquid drop core flash
-      const core = document.createElement("div");
-      core.className = "water-ripple-node";
-      core.style.left = `${posX}%`;
-      core.style.top = `${posY}%`;
-      core.style.width = "120px";
-      core.style.height = "120px";
-      core.style.background = `radial-gradient(circle, rgba(${rgb}, 0.55) 0%, rgba(${rgb}, 0.22) 45%, rgba(${rgb}, 0) 72%)`;
-      core.style.filter = "blur(2px)";
-      this.dom.rippleOverlay.appendChild(core);
-
-      const coreAnim = core.animate([
-        { transform: "translate(-50%, -50%) scale(0.18)", opacity: 0.9 },
-        { transform: "translate(-50%, -50%) scale(1.1)", opacity: 0.35, offset: 0.45 },
-        { transform: "translate(-50%, -50%) scale(1.75)", opacity: 0 }
-      ], {
-        duration: 850,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "forwards"
-      });
-      coreAnim.onfinish = () => core.remove();
-
-      // 2. Concentric staggered water wave crests
-      const waves = [
-        { size: 220, delay: 0,   duration: 1450, peakOpacity: 0.85, thickness: "58%, 68%, 78%", blur: 0.5 },
-        { size: 260, delay: 160, duration: 1650, peakOpacity: 0.60, thickness: "64%, 73%, 82%", blur: 1.0 },
-        { size: 300, delay: 340, duration: 1850, peakOpacity: 0.38, thickness: "68%, 76%, 84%", blur: 1.5 }
+      // 1. Multiple staggered converging water ripples with elastic bounce
+      const incomingWaves = [
+        { size: 280, delay: 0,   duration: 560, peakOpacity: 0.72, ring: "62%, 71%, 80%", blur: 0.8 },
+        { size: 240, delay: 95,  duration: 520, peakOpacity: 0.84, ring: "58%, 68%, 78%", blur: 0.5 },
+        { size: 200, delay: 190, duration: 480, peakOpacity: 0.92, ring: "54%, 65%, 76%", blur: 0.4 }
       ];
 
-      waves.forEach((cfg) => {
+      incomingWaves.forEach((cfg) => {
         const ring = document.createElement("div");
         ring.className = "water-ripple-node";
         ring.style.left = `${posX}%`;
@@ -506,24 +498,58 @@
         ring.style.width = `${cfg.size}px`;
         ring.style.height = `${cfg.size}px`;
         ring.style.opacity = "0";
-        ring.style.background = `radial-gradient(circle, rgba(${rgb}, 0) ${cfg.thickness.split(",")[0]}, rgba(${rgb}, 0.42) ${cfg.thickness.split(",")[1]}, rgba(${rgb}, 0.14) ${cfg.thickness.split(",")[2]}, rgba(${rgb}, 0) 92%)`;
-        ring.style.boxShadow = `inset 0 0 12px rgba(${rgb}, 0.25), 0 0 16px rgba(${rgb}, 0.22)`;
+        const [r0, r1, r2] = cfg.ring.split(",").map((s) => s.trim());
+        ring.style.background = `radial-gradient(circle, rgba(${rgb}, 0) ${r0}, rgba(${rgb}, 0.48) ${r1}, rgba(${rgb}, 0.16) ${r2}, rgba(${rgb}, 0) 92%)`;
+        ring.style.boxShadow = `inset 0 0 12px rgba(${rgb}, 0.28), 0 0 14px rgba(${rgb}, 0.25)`;
         ring.style.filter = `blur(${cfg.blur}px)`;
         this.dom.rippleOverlay.appendChild(ring);
 
         const anim = ring.animate([
-          { transform: "translate(-50%, -50%) scale(0.12)", opacity: 0 },
-          { transform: "translate(-50%, -50%) scale(0.28)", opacity: cfg.peakOpacity, offset: 0.14 },
-          { transform: "translate(-50%, -50%) scale(0.74)", opacity: cfg.peakOpacity * 0.35, offset: 0.62 },
-          { transform: "translate(-50%, -50%) scale(1.05)", opacity: 0 }
+          { transform: "translate(-50%, -50%) scale(1.18)", opacity: 0 },
+          { transform: "translate(-50%, -50%) scale(0.58)", opacity: cfg.peakOpacity * 0.75, offset: 0.36 },
+          { transform: "translate(-50%, -50%) scale(0.72)", opacity: cfg.peakOpacity, offset: 0.54 },
+          { transform: "translate(-50%, -50%) scale(0.24)", opacity: cfg.peakOpacity * 0.95, offset: 0.80 },
+          { transform: "translate(-50%, -50%) scale(0.32)", opacity: cfg.peakOpacity * 0.65, offset: 0.90 },
+          { transform: "translate(-50%, -50%) scale(0.12)", opacity: 0 }
         ], {
           duration: cfg.duration,
           delay: cfg.delay,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          easing: "cubic-bezier(0.25, 0.8, 0.35, 1)",
           fill: "forwards"
         });
         anim.onfinish = () => ring.remove();
       });
+
+      // 2. Impact moment (~480ms): apply planet style transformation + luminous core bounce
+      const impactDelay = 480;
+      const timerKey = `${changeType}-${svgX}-${svgY}`;
+      this.pendingStyleTimers[timerKey] = setTimeout(() => {
+        delete this.pendingStyleTimers[timerKey];
+        if (onImpact) onImpact();
+
+        if (!this.dom.rippleOverlay) return;
+        const core = document.createElement("div");
+        core.className = "water-ripple-node";
+        core.style.left = `${posX}%`;
+        core.style.top = `${posY}%`;
+        core.style.width = "125px";
+        core.style.height = "125px";
+        core.style.background = `radial-gradient(circle, rgba(${rgb}, 0.65) 0%, rgba(${rgb}, 0.25) 45%, rgba(${rgb}, 0) 74%)`;
+        core.style.filter = "blur(1.5px)";
+        this.dom.rippleOverlay.appendChild(core);
+
+        const coreAnim = core.animate([
+          { transform: "translate(-50%, -50%) scale(0.18)", opacity: 0.95 },
+          { transform: "translate(-50%, -50%) scale(1.15)", opacity: 0.5, offset: 0.35 },
+          { transform: "translate(-50%, -50%) scale(0.92)", opacity: 0.35, offset: 0.58 },
+          { transform: "translate(-50%, -50%) scale(1.55)", opacity: 0 }
+        ], {
+          duration: 680,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards"
+        });
+        coreAnim.onfinish = () => core.remove();
+      }, impactDelay);
     }
 
     calculateClusterOffset(index, total, house) {
