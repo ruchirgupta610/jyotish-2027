@@ -454,41 +454,76 @@
     triggerOrkutRipple(svgX, svgY, changeType) {
       if (!this.dom.rippleOverlay) return;
 
-      let rippleColor = "#38bdf8";
-      if (changeType === "RETROGRADE") rippleColor = "#ef4444";
-      else if (changeType === "DIRECT") rippleColor = "#38bdf8";
-      else if (changeType === "COMBUSTION_ON") rippleColor = "#f59e0b";
-      else if (changeType === "COMBUSTION_OFF") rippleColor = "#10b981";
-      else if (changeType === "GRAHAN") rippleColor = "#dc2626";
-      else if (changeType === "GRAHAN_END") rippleColor = "#34d399";
+      const colorMap = {
+        RETROGRADE: "239, 68, 68",
+        DIRECT: "56, 189, 248",
+        COMBUSTION_ON: "245, 158, 11",
+        COMBUSTION_OFF: "16, 185, 129",
+        GRAHAN: "220, 38, 38",
+        GRAHAN_END: "52, 211, 153",
+        TRANSIT: "212, 175, 55"
+      };
+      const rgb = colorMap[changeType] || "56, 189, 248";
 
       const posX = (svgX / 1000) * 100;
       const posY = (svgY / 1000) * 100;
       this.dom.rippleOverlay.innerHTML = "";
 
-      const wave = document.createElement("div");
-      wave.style.position = "absolute";
-      wave.style.borderRadius = "50%";
-      wave.style.left = `${posX}%`;
-      wave.style.top = `${posY}%`;
-      wave.style.transform = "translate(-50%, -50%)";
-      wave.style.pointerEvents = "none";
-      wave.style.border = `1.5px solid ${rippleColor}`;
-      wave.style.boxShadow = `0 0 6px ${rippleColor}`;
+      // 1. Liquid drop core flash
+      const core = document.createElement("div");
+      core.className = "water-ripple-node";
+      core.style.left = `${posX}%`;
+      core.style.top = `${posY}%`;
+      core.style.width = "120px";
+      core.style.height = "120px";
+      core.style.background = `radial-gradient(circle, rgba(${rgb}, 0.55) 0%, rgba(${rgb}, 0.22) 45%, rgba(${rgb}, 0) 72%)`;
+      core.style.filter = "blur(2px)";
+      this.dom.rippleOverlay.appendChild(core);
 
-      this.dom.rippleOverlay.appendChild(wave);
-
-      const animation = wave.animate([
-        { width: "24px", height: "24px", opacity: 0.50 },
-        { width: "140px", height: "140px", opacity: 0.20, offset: 0.6 },
-        { width: "200px", height: "200px", opacity: 0 }
+      const coreAnim = core.animate([
+        { transform: "translate(-50%, -50%) scale(0.18)", opacity: 0.9 },
+        { transform: "translate(-50%, -50%) scale(1.1)", opacity: 0.35, offset: 0.45 },
+        { transform: "translate(-50%, -50%) scale(1.75)", opacity: 0 }
       ], {
-        duration: 1300,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        duration: 850,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "forwards"
       });
+      coreAnim.onfinish = () => core.remove();
 
-      animation.onfinish = () => wave.remove();
+      // 2. Concentric staggered water wave crests
+      const waves = [
+        { size: 220, delay: 0,   duration: 1450, peakOpacity: 0.85, thickness: "58%, 68%, 78%", blur: 0.5 },
+        { size: 260, delay: 160, duration: 1650, peakOpacity: 0.60, thickness: "64%, 73%, 82%", blur: 1.0 },
+        { size: 300, delay: 340, duration: 1850, peakOpacity: 0.38, thickness: "68%, 76%, 84%", blur: 1.5 }
+      ];
+
+      waves.forEach((cfg) => {
+        const ring = document.createElement("div");
+        ring.className = "water-ripple-node";
+        ring.style.left = `${posX}%`;
+        ring.style.top = `${posY}%`;
+        ring.style.width = `${cfg.size}px`;
+        ring.style.height = `${cfg.size}px`;
+        ring.style.opacity = "0";
+        ring.style.background = `radial-gradient(circle, rgba(${rgb}, 0) ${cfg.thickness.split(",")[0]}, rgba(${rgb}, 0.42) ${cfg.thickness.split(",")[1]}, rgba(${rgb}, 0.14) ${cfg.thickness.split(",")[2]}, rgba(${rgb}, 0) 92%)`;
+        ring.style.boxShadow = `inset 0 0 12px rgba(${rgb}, 0.25), 0 0 16px rgba(${rgb}, 0.22)`;
+        ring.style.filter = `blur(${cfg.blur}px)`;
+        this.dom.rippleOverlay.appendChild(ring);
+
+        const anim = ring.animate([
+          { transform: "translate(-50%, -50%) scale(0.12)", opacity: 0 },
+          { transform: "translate(-50%, -50%) scale(0.28)", opacity: cfg.peakOpacity, offset: 0.14 },
+          { transform: "translate(-50%, -50%) scale(0.74)", opacity: cfg.peakOpacity * 0.35, offset: 0.62 },
+          { transform: "translate(-50%, -50%) scale(1.05)", opacity: 0 }
+        ], {
+          duration: cfg.duration,
+          delay: cfg.delay,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "forwards"
+        });
+        anim.onfinish = () => ring.remove();
+      });
     }
 
     calculateClusterOffset(index, total, house) {
