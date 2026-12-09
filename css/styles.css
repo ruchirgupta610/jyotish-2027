@@ -565,7 +565,7 @@ html[data-theme="light"] .water-ripple-node {
 }
 
 .graha-row {
-  transition: background 0.25s ease;
+  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 
 .graha-row:hover {
@@ -817,13 +817,14 @@ html[data-table-expanded="false"] .drag-grip-icon {
   border-radius: 8px;
   padding: 10px 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
 }
 
 .event-item:hover {
   border-color: var(--gold-line);
   background: var(--bg-surface-hover);
+  transform: translateY(-1px);
 }
 
 .event-item.active-event {

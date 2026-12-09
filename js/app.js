@@ -15,8 +15,8 @@
     dot: (color) => `<svg class="planet-dot-svg" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="${color}"/></svg>`
   };
 
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
   class JyotishEngine {
@@ -449,7 +449,7 @@
             this.glideGraha(planet.name, existingNode, targetX, targetY);
             this.triggerOrkutRipple(targetX, targetY, eventChangeType, () => {
               this.renderOrUpdateGrahaSVG(
-                planet, targetX, targetY, false, isSuryaGrahanActive
+                planet, targetX, targetY, false, isSuryaGrahanActive, true
               );
             });
           } else {
@@ -485,9 +485,9 @@
 
       // 1. Multiple staggered converging water ripples with elastic bounce
       const incomingWaves = [
-        { size: 280, delay: 0,   duration: 560, peakOpacity: 0.72, ring: "62%, 71%, 80%", blur: 0.8 },
-        { size: 240, delay: 95,  duration: 520, peakOpacity: 0.84, ring: "58%, 68%, 78%", blur: 0.5 },
-        { size: 200, delay: 190, duration: 480, peakOpacity: 0.92, ring: "54%, 65%, 76%", blur: 0.4 }
+        { size: 290, delay: 0,   duration: 680, peakOpacity: 0.72, ring: "62%, 71%, 80%", blur: 0.8 },
+        { size: 245, delay: 130, duration: 640, peakOpacity: 0.84, ring: "58%, 68%, 78%", blur: 0.5 },
+        { size: 200, delay: 260, duration: 600, peakOpacity: 0.92, ring: "54%, 65%, 76%", blur: 0.4 }
       ];
 
       incomingWaves.forEach((cfg) => {
@@ -505,23 +505,23 @@
         this.dom.rippleOverlay.appendChild(ring);
 
         const anim = ring.animate([
-          { transform: "translate(-50%, -50%) scale(1.18)", opacity: 0 },
-          { transform: "translate(-50%, -50%) scale(0.58)", opacity: cfg.peakOpacity * 0.75, offset: 0.36 },
-          { transform: "translate(-50%, -50%) scale(0.72)", opacity: cfg.peakOpacity, offset: 0.54 },
-          { transform: "translate(-50%, -50%) scale(0.24)", opacity: cfg.peakOpacity * 0.95, offset: 0.80 },
-          { transform: "translate(-50%, -50%) scale(0.32)", opacity: cfg.peakOpacity * 0.65, offset: 0.90 },
+          { transform: "translate(-50%, -50%) scale(1.22)", opacity: 0 },
+          { transform: "translate(-50%, -50%) scale(0.58)", opacity: cfg.peakOpacity * 0.75, offset: 0.35 },
+          { transform: "translate(-50%, -50%) scale(0.74)", opacity: cfg.peakOpacity, offset: 0.52 },
+          { transform: "translate(-50%, -50%) scale(0.24)", opacity: cfg.peakOpacity * 0.95, offset: 0.78 },
+          { transform: "translate(-50%, -50%) scale(0.32)", opacity: cfg.peakOpacity * 0.7, offset: 0.89 },
           { transform: "translate(-50%, -50%) scale(0.12)", opacity: 0 }
         ], {
           duration: cfg.duration,
           delay: cfg.delay,
-          easing: "cubic-bezier(0.25, 0.8, 0.35, 1)",
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           fill: "forwards"
         });
         anim.onfinish = () => ring.remove();
       });
 
-      // 2. Impact moment (~480ms): apply planet style transformation + luminous core bounce
-      const impactDelay = 480;
+      // 2. Impact moment (~780ms): wait for incoming ripples to land, then transform planet style + core bounce
+      const impactDelay = 780;
       const timerKey = `${changeType}-${svgX}-${svgY}`;
       this.pendingStyleTimers[timerKey] = setTimeout(() => {
         delete this.pendingStyleTimers[timerKey];
@@ -578,13 +578,13 @@
         return;
       }
 
-      const duration = 650;
+      const duration = 760;
       const startTime = performance.now();
 
       const animateFrame = (now) => {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const ease = easeOutCubic(progress);
+        const ease = easeInOutCubic(progress);
 
         const curX = startX + (targetX - startX) * ease;
         const curY = startY + (targetY - startY) * ease;
@@ -602,7 +602,7 @@
       this.activeAnimations[planetName] = requestAnimationFrame(animateFrame);
     }
 
-    renderOrUpdateGrahaSVG(planet, targetX, targetY, animate = true, isSuryaGrahanActive = false) {
+    renderOrUpdateGrahaSVG(planet, targetX, targetY, animate = true, isSuryaGrahanActive = false, pulseImpact = false) {
       if (!this.dom.grahaLayer) return;
       const { GRAHA_CONFIG, UCHCHA_RASHIS, NEECHA_RASHIS } = this.data;
 
@@ -694,14 +694,28 @@
         : "";
 
       group.innerHTML = `
-        ${motionRingMarkup}
-        <circle cx="0" cy="0" r="22" class="graha-circle" fill="${cfg.bg}" stroke="${cfg.stroke}" />
-        <text x="0" y="0" class="graha-text">${cfg.abbr}</text>
-        ${motionBadgeMarkup}
-        ${dignityBadgeMarkup}
-        ${combustStarMarkup}
-        ${grahanOverlayMarkup}
+        <g class="graha-visual">
+          ${motionRingMarkup}
+          <circle cx="0" cy="0" r="22" class="graha-circle" fill="${cfg.bg}" stroke="${cfg.stroke}" />
+          <text x="0" y="0" class="graha-text">${cfg.abbr}</text>
+          ${motionBadgeMarkup}
+          ${dignityBadgeMarkup}
+          ${combustStarMarkup}
+          ${grahanOverlayMarkup}
+        </g>
       `;
+
+      if (pulseImpact && group.firstElementChild) {
+        group.firstElementChild.animate([
+          { transform: "scale(0.86)", opacity: 0.7 },
+          { transform: "scale(1.16)", opacity: 1, offset: 0.45 },
+          { transform: "scale(0.96)", opacity: 1, offset: 0.75 },
+          { transform: "scale(1)", opacity: 1 }
+        ], {
+          duration: 460,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+        });
+      }
     }
 
     renderPlanetaryTable() {
