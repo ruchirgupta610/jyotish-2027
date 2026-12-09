@@ -1,4 +1,6 @@
 (function () {
+  const ENABLE_RIPPLE_EFFECT = false;
+
   const ICONS = {
     sun: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
     moon: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
@@ -444,7 +446,7 @@
           const eventChangeType = isEventSubject ? activeEv.changeType : null;
           const existingNode = document.getElementById(`graha-node-${planet.name}`);
 
-          if (animate && isEventSubject && eventChangeType && eventChangeType !== "TRANSIT" && existingNode) {
+          if (ENABLE_RIPPLE_EFFECT && animate && isEventSubject && eventChangeType && eventChangeType !== "TRANSIT" && existingNode) {
             // Keep existing style while converging ripples come in, then transform on impact
             this.glideGraha(planet.name, existingNode, targetX, targetY);
             this.triggerOrkutRipple(targetX, targetY, eventChangeType, () => {
@@ -463,7 +465,7 @@
     }
 
     triggerOrkutRipple(svgX, svgY, changeType, onImpact = null) {
-      if (!this.dom.rippleOverlay) {
+      if (!ENABLE_RIPPLE_EFFECT || !this.dom.rippleOverlay) {
         if (onImpact) onImpact();
         return;
       }
